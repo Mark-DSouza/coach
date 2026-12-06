@@ -1,4 +1,5 @@
 # Local secrets (Garmin Personal API key, etc.). Never commit.
+.env
 .env*.local
 .dev.vars*
 
