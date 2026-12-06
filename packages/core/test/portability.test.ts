@@ -8,7 +8,9 @@ type DependencyLists = Partial<
   >
 >;
 
-const CLOUDFLARE_PACKAGE = /^(@cloudflare\/|wrangler$|agents$|workers-)/;
+// Keep in step with the no-restricted-imports rule for core in eslint.config.js.
+const CLOUDFLARE_PACKAGE_PATTERN =
+  /^(@cloudflare\/|wrangler$|miniflare$|agents$|workers-)/;
 
 test("core declares no Cloudflare dependencies (ADR-0004)", () => {
   const { dependencies, devDependencies, peerDependencies }: DependencyLists =
@@ -19,5 +21,7 @@ test("core declares no Cloudflare dependencies (ADR-0004)", () => {
     ...peerDependencies,
   });
 
-  expect(declared.filter((name) => CLOUDFLARE_PACKAGE.test(name))).toEqual([]);
+  expect(
+    declared.filter((name) => CLOUDFLARE_PACKAGE_PATTERN.test(name)),
+  ).toEqual([]);
 });
