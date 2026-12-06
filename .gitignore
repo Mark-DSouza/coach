@@ -1,7 +1,12 @@
 # Local secrets (Garmin Personal API key, etc.). Never commit.
-.env
-.env*.local
+.env*
+!.env.example
 .dev.vars*
+
+# Dependencies, build output and tooling caches
+node_modules/
+dist/
+.wrangler/
 
 # Claude Code: per-machine settings and worktrees
 .claude/settings.local.json
