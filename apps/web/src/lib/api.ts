@@ -1,19 +1,6 @@
 // The Dashboard's client for the Worker's /api. The session cookie goes along automatically
 // (same origin); a 401 means it is missing or expired, so the Athlete is sent to sign in.
-
-/** core's GarminErrorCode, as the Worker passes it on. */
-export type GarminErrorCode =
-  "auth" | "rate-limited" | "unavailable" | "request";
-
-/** The JSON body of an /api error (apps/worker/src/api/errors.ts). */
-export type ApiErrorBody =
-  | { error: "bad_request" | "not_found" | "unauthorized"; message?: string }
-  | {
-      error: "garmin";
-      code: GarminErrorCode;
-      message: string;
-      retryAfterSeconds?: number;
-    };
+import type { ApiErrorBody } from "@coach/core";
 
 /** An /api request that failed. `status` 0 means the Worker couldn't be reached. */
 export class ApiError extends Error {

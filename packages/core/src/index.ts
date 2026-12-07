@@ -1,5 +1,6 @@
 // Domain logic shared by the Coach and the Dashboard. Must not depend on Cloudflare (ADR-0004).
 export type * from "./types";
+export type { ApiErrorBody, DashboardStatus } from "./dashboard-api";
 export {
   GarminClient,
   GARMIN_BASE_URL,
@@ -7,7 +8,13 @@ export {
   type FetchResponse,
   type GarminClientOptions,
 } from "./garmin/client";
-export { GarminError, type GarminErrorCode } from "./garmin/errors";
+export {
+  describeGarminError,
+  GarminError,
+  garminErrorMessage,
+  type GarminErrorCode,
+  type GarminProblem,
+} from "./garmin/errors";
 export {
   MemoryTokenStore,
   type GarminToken,
@@ -20,8 +27,8 @@ export {
   ACUTE_DAYS,
   CHRONIC_DAYS,
   dailyLoad,
-  LOAD_RATIO_BANDS,
   dailyLoadRange,
+  LOAD_RATIO_BANDS,
   loadRatio,
   loadRatioRange,
   trainingLoad,

@@ -2,6 +2,7 @@ import {
   formatMinutesSeconds,
   pace,
   paceFromSpeed,
+  trainingLoad,
   type Activity,
   type Lap,
   type Run,
@@ -24,7 +25,14 @@ import { DAY_OPTIONS, RangePicker, useRange } from "@/components/range-picker";
 import { StatTile } from "@/components/stat-tile";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { lastDays } from "@/lib/dates";
-import { formatDay, formatDuration, humanize, MISSING } from "@/lib/format";
+import {
+  formatDay,
+  formatDuration,
+  formatHeartRate,
+  formatTrainingLoad,
+  humanize,
+  MISSING,
+} from "@/lib/format";
 import { useActivities, useActivity } from "@/lib/queries";
 import { useUnits } from "@/lib/units-context";
 import { formatDistance, formatPace, formatWeight } from "@/lib/units";
@@ -47,9 +55,6 @@ const FILTERS: { value: Filter; label: string; plural: string }[] = [
 
 const isFilter = (value: string | null): value is Filter =>
   FILTERS.some((f) => f.value === value);
-
-const bpm = (value: number | undefined) =>
-  value === undefined ? MISSING : `${Math.round(value)} bpm`;
 
 const speedPace = (speed: number | undefined) =>
   speed ? paceFromSpeed(speed) : undefined;
@@ -156,9 +161,7 @@ export function Activities() {
                       <span>{headline(activity, units)}</span>
                       <span className="text-muted-foreground">
                         Training Load{" "}
-                        {activity.trainingLoad === undefined
-                          ? MISSING
-                          : Math.round(activity.trainingLoad)}
+                        {formatTrainingLoad(trainingLoad(activity))}
                       </span>
                     </span>
                     <ChevronRight
@@ -216,14 +219,13 @@ function Figures({
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {children}
       <StatTile label="Time" value={formatDuration(activity.durationSeconds)} />
-      <StatTile label="Heart rate" value={bpm(activity.averageHeartRate)} />
+      <StatTile
+        label="Heart rate"
+        value={formatHeartRate(activity.averageHeartRate)}
+      />
       <StatTile
         label="Training Load"
-        value={
-          activity.trainingLoad === undefined
-            ? MISSING
-            : String(Math.round(activity.trainingLoad))
-        }
+        value={formatTrainingLoad(trainingLoad(activity))}
       />
     </div>
   );
@@ -277,7 +279,7 @@ function RunDetail({ run }: { run: Run }) {
                 formatDistance(lap.distanceMeters, units),
                 formatDuration(lap.durationSeconds),
                 formatPace(lapPace(lap), units),
-                bpm(lap.averageHeartRate),
+                formatHeartRate(lap.averageHeartRate),
               ])}
             />
           </section>

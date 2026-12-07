@@ -5,8 +5,10 @@ import {
   CHRONIC_DAYS,
   dateRangeProblem,
   GarminError,
+  garminErrorMessage,
   isCalendarDate,
   MAX_RANGE_DAYS,
+  trainingLoad,
   trainingSummary,
   trainingSummaryRange,
   type Activity,
@@ -237,17 +239,11 @@ async function garminCall(
   }
 }
 
+/** core's wording (the Dashboard shows the same), plus what the Coach needs to know. */
 function garminMessage(error: GarminError): string {
-  switch (error.code) {
-    case "auth":
-      return "Garmin rejected the Personal API key: it is invalid or has expired. The Athlete needs to issue a new key. No data is available until then.";
-    case "rate-limited":
-      return `Garmin is rate-limiting requests${error.retryAfterSeconds ? `; retry in ${String(error.retryAfterSeconds)} seconds` : ""}. No data was returned.`;
-    case "unavailable":
-      return "Garmin is unavailable right now. No data was returned; try again later.";
-    case "request":
-      return `Garmin rejected the request: ${error.message}`;
-  }
+  const message = garminErrorMessage(error.code, error.retryAfterSeconds);
+  const said = error.code === "request" ? ` Garmin said: ${error.message}` : "";
+  return `${message} No data was returned.${said}`;
 }
 
 function missingWellness(days: Wellness[]): string[] {
@@ -266,7 +262,7 @@ function missingWellness(days: Wellness[]): string[] {
 
 function missingLoad(activities: Activity[]): string[] {
   const ids = activities
-    .filter((a) => a.trainingLoad === undefined)
+    .filter((a) => trainingLoad(a) === undefined)
     .map((a) => a.id);
   return ids.length
     ? [`No Training Load from Garmin for Activities ${ids.join(", ")}.`]

@@ -2,10 +2,9 @@
 // with core's conversions. A missing value shows as a dash: never a made-up number.
 import { distance, formatMinutesSeconds, pace, weight } from "@coach/core";
 import type { Units } from "@coach/core";
+import { MISSING } from "./format";
 
 export type { Units };
-
-const MISSING = "–";
 
 /** Kilometres or miles, one decimal: "21.1 km". */
 export function formatDistance(

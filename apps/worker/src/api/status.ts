@@ -1,22 +1,12 @@
-import { isCalendarDate, type Units } from "@coach/core";
+import { isCalendarDate, type DashboardStatus } from "@coach/core";
 import { readProfile } from "../profile";
 import { todayUtc } from "./range";
 
-/** What the Dashboard needs before it shows any data: units default and the Garmin key's expiry. */
-export interface Status {
-  /** The Athlete Profile's units setting; each device can override it. */
-  units: Units;
-  garminKey: {
-    /** `YYYY-MM-DD`, or null when GARMIN_PERSONAL_API_KEY_EXPIRES_ON isn't set. */
-    expiresOn: string | null;
-    /** Whole days from today (UTC) to the expiry date; negative once it has passed. */
-    daysLeft: number | null;
-  };
-}
-
 const DAY_MS = 86_400_000;
 
-function garminKey(expiresOn: string | undefined): Status["garminKey"] {
+function garminKey(
+  expiresOn: string | undefined,
+): DashboardStatus["garminKey"] {
   const expiry = expiresOn?.trim() ?? "";
   if (!isCalendarDate(expiry)) return { expiresOn: null, daysLeft: null };
   return {
@@ -27,7 +17,8 @@ function garminKey(expiresOn: string | undefined): Status["garminKey"] {
   };
 }
 
-export async function status(env: Env): Promise<Status> {
+/** GET /api/status: the units default and the Garmin key's expiry. */
+export async function status(env: Env): Promise<DashboardStatus> {
   return {
     units: (await readProfile(env)).units,
     garminKey: garminKey(env.GARMIN_PERSONAL_API_KEY_EXPIRES_ON),

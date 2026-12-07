@@ -30,7 +30,7 @@ import { QueryState } from "@/components/query-state";
 import { RangePicker, useRange, WEEK_OPTIONS } from "@/components/range-picker";
 import { StatTile } from "@/components/stat-tile";
 import { lastWeeks } from "@/lib/dates";
-import { formatShortDate, MISSING } from "@/lib/format";
+import { formatHeartRate, formatShortDate } from "@/lib/format";
 import { useSummary } from "@/lib/queries";
 import { useUnits } from "@/lib/units-context";
 import { formatDistance, formatPace } from "@/lib/units";
@@ -40,8 +40,6 @@ import { View } from "./view";
 export const TREND_WEEKS = 12;
 
 const distanceUnit = (units: Units) => distance(0, units).unit;
-const bpm = (value: number | undefined) =>
-  value === undefined ? MISSING : `${Math.round(value)} bpm`;
 
 export function Running() {
   const [weeks, setWeeks] = useRange(WEEK_OPTIONS, TREND_WEEKS);
@@ -189,7 +187,7 @@ function RunningCharts({ running }: { running: TrainingSummary["running"] }) {
           columns: ["Date", "Heart rate"],
           rows: running.easyRuns.map((run) => [
             formatShortDate(run.date),
-            bpm(run.averageHeartRate),
+            formatHeartRate(run.averageHeartRate),
           ]),
         }}
       >
@@ -197,7 +195,7 @@ function RunningCharts({ running }: { running: TrainingSummary["running"] }) {
           <CartesianGrid {...gridProps} />
           <XAxis dataKey="date" {...dateAxisProps} />
           <YAxis {...valueAxisProps} domain={["dataMin - 5", "dataMax + 5"]} />
-          <Tooltip content={valueTooltip(bpm)} />
+          <Tooltip content={valueTooltip(formatHeartRate)} />
           <Line
             dataKey="heartRate"
             stroke={SERIES_1}

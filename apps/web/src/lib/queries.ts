@@ -2,9 +2,9 @@
 // which shows loading, sign-in and Garmin error states. Ranges are the Athlete's local dates.
 import type {
   Activity,
+  DashboardStatus,
   DateRange,
   TrainingSummary,
-  Units,
   Wellness,
 } from "@coach/core";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
@@ -17,12 +17,6 @@ export function useApi(): Api {
   const api = useContext(ApiContext);
   if (!api) throw new Error("useApi needs an <ApiContext> provider");
   return api;
-}
-
-/** GET /api/status (apps/worker/src/api/status.ts). */
-export interface Status {
-  units: Units;
-  garminKey: { expiresOn: string | null; daysLeft: number | null };
 }
 
 export type ApiQuery<T> = UseQueryResult<T, ApiError>;
@@ -39,8 +33,9 @@ function useGet<T>(path: string, enabled = true): ApiQuery<T> {
 const withRange = (path: string, { start, end }: DateRange) =>
   `${path}?${new URLSearchParams({ start, end }).toString()}`;
 
-export function useStatus(): ApiQuery<Status> {
-  return useGet<Status>("/api/status");
+/** The units default and the Garmin key's expiry. */
+export function useStatus(): ApiQuery<DashboardStatus> {
+  return useGet<DashboardStatus>("/api/status");
 }
 
 /** One Wellness per day of the range, oldest first. */

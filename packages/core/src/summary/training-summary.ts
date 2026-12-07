@@ -133,25 +133,42 @@ function weekStarts(range: DateRange): string[] {
   return mondays;
 }
 
-function runningSummary(runs: Run[], range: DateRange): RunningSummary {
-  const weekly: WeeklyRunning[] = weekStarts(range).map((weekStart) => ({
-    weekStart,
-    runCount: 0,
-    distanceMeters: 0,
-    longRunMeters: undefined,
-  }));
+/**
+ * One entry per Monday-to-Sunday week touching the range, oldest first: each starts as
+ * `empty(weekStart)` and gets `add` for every Activity on one of its days.
+ */
+function byWeek<A extends Activity, W extends { weekStart: string }>(
+  activities: A[],
+  range: DateRange,
+  empty: (weekStart: string) => W,
+  add: (week: W, activity: A) => void,
+): W[] {
+  const weeks = weekStarts(range).map(empty);
+  const byStart = new Map(weeks.map((week) => [week.weekStart, week]));
+  for (const activity of activities) {
+    const week = byStart.get(mondayOf(localDate(activity)));
+    if (week) add(week, activity);
+  }
+  return weeks;
+}
 
-  let distanceMeters = 0;
-  for (const run of runs) {
-    const week = weekly.find((w) => w.weekStart === mondayOf(localDate(run)));
-    const meters = run.distanceMeters ?? 0;
-    distanceMeters += meters;
-    if (week) {
+function runningSummary(runs: Run[], range: DateRange): RunningSummary {
+  const weekly = byWeek<Run, WeeklyRunning>(
+    runs,
+    range,
+    (weekStart) => ({
+      weekStart,
+      runCount: 0,
+      distanceMeters: 0,
+      longRunMeters: undefined,
+    }),
+    (week, run) => {
+      const meters = run.distanceMeters ?? 0;
       week.runCount++;
       week.distanceMeters += meters;
       week.longRunMeters = Math.max(week.longRunMeters ?? 0, meters);
-    }
-  }
+    },
+  );
 
   const longest = runs.reduce<Run | undefined>(
     (best, run) =>
@@ -161,7 +178,10 @@ function runningSummary(runs: Run[], range: DateRange): RunningSummary {
 
   return {
     runCount: runs.length,
-    distanceMeters,
+    distanceMeters: runs.reduce(
+      (sum, run) => sum + (run.distanceMeters ?? 0),
+      0,
+    ),
     weekly,
     longRun: longest && runFigures(longest),
     easyRuns: runs
@@ -188,19 +208,18 @@ function strengthSummary(
   strengthSessions: StrengthSession[],
   range: DateRange,
 ): StrengthSummary {
-  const weekly: WeeklyStrength[] = weekStarts(range).map((weekStart) => ({
-    weekStart,
-    strengthSessionCount: 0,
-    volumeKg: 0,
-  }));
+  const weekly = byWeek<StrengthSession, WeeklyStrength>(
+    strengthSessions,
+    range,
+    (weekStart) => ({ weekStart, strengthSessionCount: 0, volumeKg: 0 }),
+    (week, session) => {
+      week.strengthSessionCount++;
+      for (const e of session.exercises ?? []) week.volumeKg += e.volumeKg ?? 0;
+    },
+  );
   const totals = new Map<string, ExerciseVolume>();
   for (const session of strengthSessions) {
-    const week = weekly.find(
-      (w) => w.weekStart === mondayOf(localDate(session)),
-    );
-    if (week) week.strengthSessionCount++;
     for (const e of session.exercises ?? []) {
-      if (week) week.volumeKg += e.volumeKg ?? 0;
       const key = `${e.category}/${e.subCategory ?? ""}`;
       const total = totals.get(key) ?? {
         category: e.category,

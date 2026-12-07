@@ -27,22 +27,40 @@ export function humanize(key: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-/** "Mon 7 Dec" style short date from `YYYY-MM-DD`, read as a calendar date (no time zone shift). */
-export function formatDay(date: string): string {
+/** A `YYYY-MM-DD` calendar date in en-GB words, read in UTC so it never shifts a day. */
+function formatCalendarDate(
+  date: string,
+  options: Intl.DateTimeFormatOptions,
+): string {
   const [y, m, d] = date.split("-").map(Number);
   return new Date(Date.UTC(y ?? 0, (m ?? 1) - 1, d ?? 1)).toLocaleDateString(
     "en-GB",
-    { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" },
+    { ...options, timeZone: "UTC" },
   );
+}
+
+/** "Mon 7 Dec" style short date from `YYYY-MM-DD`. */
+export function formatDay(date: string): string {
+  return formatCalendarDate(date, {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
 }
 
 /** "7 Dec" from `YYYY-MM-DD`, for chart axes. */
 export function formatShortDate(date: string): string {
-  const [y, m, d] = date.split("-").map(Number);
-  return new Date(Date.UTC(y ?? 0, (m ?? 1) - 1, d ?? 1)).toLocaleDateString(
-    "en-GB",
-    { day: "numeric", month: "short", timeZone: "UTC" },
-  );
+  return formatCalendarDate(date, { day: "numeric", month: "short" });
+}
+
+/** Whole beats per minute: "142 bpm". */
+export function formatHeartRate(bpm: number | undefined): string {
+  return bpm === undefined ? MISSING : `${Math.round(bpm)} bpm`;
+}
+
+/** An Activity's Training Load, whole: "87". */
+export function formatTrainingLoad(load: number | undefined): string {
+  return load === undefined ? MISSING : String(Math.round(load));
 }
 
 /** The mean of the values that exist, or `undefined` if none do. */

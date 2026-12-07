@@ -1,3 +1,4 @@
+import { describeGarminError } from "@coach/core";
 import { AlertCircle } from "lucide-react";
 import type { ReactNode } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -7,11 +8,6 @@ import type { ApiQuery } from "@/lib/queries";
 interface Problem {
   title: string;
   detail: string;
-}
-
-function minutes(seconds: number): string {
-  const n = Math.max(1, Math.ceil(seconds / 60));
-  return n === 1 ? "1 minute" : `${n} minutes`;
 }
 
 /** What to tell the Athlete when a request fails: never a blank chart. */
@@ -24,32 +20,7 @@ export function describeProblem(error: unknown): Problem {
   }
   const body = error.body;
   if (body?.error === "garmin") {
-    switch (body.code) {
-      case "rate-limited":
-        return {
-          title: "Garmin is rate limiting requests",
-          detail:
-            body.retryAfterSeconds === undefined
-              ? "Try again in a few minutes."
-              : `Try again in about ${minutes(body.retryAfterSeconds)}.`,
-        };
-      case "auth":
-        return {
-          title: "Garmin no longer accepts the API key",
-          detail:
-            "It has probably expired. Create a new Personal API key in Garmin Connect and update the Worker's secret.",
-        };
-      case "unavailable":
-        return {
-          title: "Garmin is unavailable",
-          detail: "Garmin is down or not answering. Try again later.",
-        };
-      case "request":
-        return {
-          title: "Garmin couldn't answer that",
-          detail: "Try a shorter date range.",
-        };
-    }
+    return describeGarminError(body.code, body.retryAfterSeconds);
   }
   if (error.status === 404) {
     return { title: "Not found", detail: "Garmin has nothing here." };

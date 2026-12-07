@@ -30,3 +30,59 @@ export class GarminError extends Error {
     this.retryAfterSeconds = details.retryAfterSeconds;
   }
 }
+
+/** What to tell the Athlete (and the Coach) about a failed Garmin call. */
+export interface GarminProblem {
+  title: string;
+  detail: string;
+}
+
+function minutes(seconds: number): string {
+  const n = Math.max(1, Math.ceil(seconds / 60));
+  return n === 1 ? "1 minute" : `${String(n)} minutes`;
+}
+
+/**
+ * The one wording for each GarminErrorCode, used by the Dashboard and the Coach alike.
+ * HTTP statuses are the Worker's business, not this.
+ */
+export function describeGarminError(
+  code: GarminErrorCode,
+  retryAfterSeconds?: number,
+): GarminProblem {
+  switch (code) {
+    case "rate-limited":
+      return {
+        title: "Garmin is rate limiting requests",
+        detail:
+          retryAfterSeconds === undefined
+            ? "Try again in a few minutes."
+            : `Try again in about ${minutes(retryAfterSeconds)}.`,
+      };
+    case "auth":
+      return {
+        title: "Garmin no longer accepts the Personal API key",
+        detail:
+          "It has probably expired. Create a new Personal API key in Garmin Connect and update the Worker's secret.",
+      };
+    case "unavailable":
+      return {
+        title: "Garmin is unavailable",
+        detail: "Garmin is down or not answering. Try again later.",
+      };
+    case "request":
+      return {
+        title: "Garmin couldn't answer that request",
+        detail: "Try a shorter date range.",
+      };
+  }
+}
+
+/** `describeGarminError` as plain text: "<title>. <detail>". */
+export function garminErrorMessage(
+  code: GarminErrorCode,
+  retryAfterSeconds?: number,
+): string {
+  const { title, detail } = describeGarminError(code, retryAfterSeconds);
+  return `${title}. ${detail}`;
+}

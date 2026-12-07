@@ -1,20 +1,15 @@
-import { GarminError, type GarminErrorCode } from "@coach/core";
+import {
+  GarminError,
+  garminErrorMessage,
+  type ApiErrorBody,
+  type GarminErrorCode,
+} from "@coach/core";
 import { BadRequest } from "./range";
 
 /**
- * The body of every /api error. `garmin` errors carry core's GarminErrorCode so the Dashboard can
- * say what went wrong (rate limited, key expired, Garmin down) instead of drawing an empty chart.
- * Garmin key problems are 502, never 401: 401 means "sign in to the Dashboard".
+ * The HTTP status for each Garmin failure. Garmin key problems are 502, never 401: 401 means
+ * "sign in to the Dashboard". The wording comes from core's describeGarminError.
  */
-export type ApiError =
-  | { error: "bad_request" | "not_found" | "unauthorized"; message?: string }
-  | {
-      error: "garmin";
-      code: GarminErrorCode;
-      message: string;
-      retryAfterSeconds?: number;
-    };
-
 const GARMIN_STATUS: Record<GarminErrorCode, number> = {
   "rate-limited": 429,
   auth: 502,
@@ -22,7 +17,7 @@ const GARMIN_STATUS: Record<GarminErrorCode, number> = {
   request: 502,
 };
 
-export function errorResponse(body: ApiError, status: number): Response {
+export function errorResponse(body: ApiErrorBody, status: number): Response {
   const headers = new Headers({ "Cache-Control": "no-store" });
   if (body.error === "garmin" && body.retryAfterSeconds !== undefined) {
     headers.set("Retry-After", String(body.retryAfterSeconds));
@@ -43,7 +38,7 @@ export function apiErrorResponse(error: unknown): Response {
       {
         error: "garmin",
         code: error.code,
-        message: error.message,
+        message: garminErrorMessage(error.code, error.retryAfterSeconds),
         ...(error.retryAfterSeconds === undefined
           ? {}
           : { retryAfterSeconds: error.retryAfterSeconds }),
