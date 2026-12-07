@@ -30,6 +30,8 @@ export interface Run extends ActivityBase {
   elevationGainMeters: number | undefined;
   averageCadenceStepsPerMinute: number | undefined;
   aerobicTrainingEffect: number | undefined;
+  /** Garmin's primary training benefit, e.g. `AEROBIC_BASE`, `RECOVERY`, `TEMPO`. Picks Easy Runs. */
+  trainingEffectLabel: string | undefined;
   /** From the .FIT file: only `GarminClient.getActivity` fills it. */
   laps: Lap[] | undefined;
 }

@@ -78,6 +78,7 @@ describe("listActivities", () => {
         elevationGainMeters: 22,
         averageCadenceStepsPerMinute: 129.28125,
         aerobicTrainingEffect: 3.200000047683716,
+        trainingEffectLabel: "AEROBIC_BASE",
         laps: undefined,
       },
     ]);

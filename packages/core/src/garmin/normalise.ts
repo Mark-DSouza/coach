@@ -63,6 +63,7 @@ export function toActivity(raw: unknown): Activity {
       aerobicTrainingEffect: num(
         summary.aerobicTrainingEffect ?? summary.trainingEffect,
       ),
+      trainingEffectLabel: str(summary.trainingEffectLabel),
       laps: undefined,
     };
   }

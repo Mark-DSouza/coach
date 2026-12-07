@@ -27,6 +27,9 @@ _Avoid_: Workout (reserved for planned sessions), exercise, session (alone)
 **Run**:
 An Activity whose sport is running.
 
+**Easy Run**:
+A Run that Garmin's training effect labels aerobic base or recovery (ADR-0010).
+
 **Strength Session**:
 An Activity whose sport is strength training, made up of Sets.
 _Avoid_: Lift, gym workout
@@ -43,7 +46,7 @@ A single number for how much stress one Activity put on the Athlete, comparable 
 _Avoid_: Effort, strain, TSS
 
 **Load Ratio**:
-The Athlete's recent Training Load compared with their longer-term Training Load. It shows whether training is ramping up too fast.
+The Athlete's recent Training Load compared with their longer-term Training Load: the last 7 days against the weekly average of the last 28 (ADR-0010). It shows whether training is ramping up too fast.
 _Avoid_: ACWR (in prose), fatigue score
 
 **Training Summary**:

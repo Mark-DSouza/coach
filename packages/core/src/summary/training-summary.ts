@@ -1,0 +1,193 @@
+// The Training Summary (GLOSSARY.md): figures for a date range, computed from
+// normalised Activities. Pure: callers fetch the Activities.
+
+import { addDays, localDate, mondayOf } from "../garmin/dates";
+import type { Activity, DateRange, Run, StrengthSession } from "../types";
+import { loadRatio, loadRatioRange, type LoadRatio } from "./load";
+import { paceFromSpeed } from "./units";
+
+export interface TrainingSummary {
+  range: DateRange;
+  running: RunningSummary;
+  strength: StrengthSummary;
+  /** As of `range.end`. */
+  loadRatio: LoadRatio;
+}
+
+export interface RunningSummary {
+  runCount: number;
+  distanceMeters: number;
+  /** One entry per Monday-to-Sunday week touching the range, oldest first. Only in-range Runs count. */
+  weekly: WeeklyRunning[];
+  /** The longest Run in the range. */
+  longRun: RunFigures | undefined;
+  /** Easy Runs, oldest first, for pace and heart rate over time. */
+  easyRuns: RunFigures[];
+}
+
+/** One Run's figures, as the summary reports them. */
+export interface RunFigures {
+  id: number;
+  /** Local date, `YYYY-MM-DD`. */
+  date: string;
+  name: string | undefined;
+  distanceMeters: number | undefined;
+  durationSeconds: number | undefined;
+  paceSecondsPerKm: number | undefined;
+  averageHeartRate: number | undefined;
+}
+
+export interface StrengthSummary {
+  sessionCount: number;
+  /** Sum of reps × weight over every lift. */
+  volumeKg: number;
+  /**
+   * One entry per exercise (Garmin category + subcategory), highest volume
+   * first, so the main lifts lead. Only Strength Sessions from
+   * `GarminClient.listActivities` carry exercise totals.
+   */
+  lifts: LiftVolume[];
+}
+
+export interface LiftVolume {
+  /** Garmin exercise category, e.g. `SQUAT`. */
+  category: string;
+  /** Garmin exercise, e.g. `BARBELL_BACK_SQUAT`; `undefined` when Garmin gives only the category. */
+  subCategory: string | undefined;
+  /** Strength Sessions that included the lift. */
+  sessionCount: number;
+  sets: number;
+  reps: number;
+  volumeKg: number;
+  /** Heaviest weight lifted, or `undefined` if no session reported one. */
+  maxWeightKg: number | undefined;
+}
+
+export interface WeeklyRunning {
+  /** The week's Monday, `YYYY-MM-DD`. It can fall before the range's start. */
+  weekStart: string;
+  runCount: number;
+  distanceMeters: number;
+}
+
+/** A Run is easy when Garmin's training effect says so. */
+const EASY_LABELS = new Set(["AEROBIC_BASE", "RECOVERY"]);
+
+const inRange = (date: string, { start, end }: DateRange) =>
+  date >= start && date <= end;
+
+/**
+ * The dates to fetch Activities for before calling `trainingSummary(…, range)`:
+ * the range itself, stretched back so the Load Ratio has its 28 days.
+ */
+export function trainingSummaryRange(range: DateRange): DateRange {
+  const loadStart = loadRatioRange(range.end).start;
+  return {
+    start: loadStart < range.start ? loadStart : range.start,
+    end: range.end,
+  };
+}
+
+/** Pass every Activity from `trainingSummaryRange(range)`. */
+export function trainingSummary(
+  activities: Activity[],
+  range: DateRange,
+): TrainingSummary {
+  const runs = activities.filter(
+    (a): a is Run => a.kind === "run" && inRange(localDate(a), range),
+  );
+  const sessions = activities.filter(
+    (a): a is StrengthSession =>
+      a.kind === "strength" && inRange(localDate(a), range),
+  );
+  return {
+    range,
+    running: runningSummary(runs, range),
+    strength: strengthSummary(sessions),
+    loadRatio: loadRatio(activities, range.end),
+  };
+}
+
+function runningSummary(runs: Run[], range: DateRange): RunningSummary {
+  const weekly: WeeklyRunning[] = [];
+  for (
+    let weekStart = mondayOf(range.start);
+    weekStart <= range.end;
+    weekStart = addDays(weekStart, 7)
+  ) {
+    weekly.push({ weekStart, runCount: 0, distanceMeters: 0 });
+  }
+
+  let distanceMeters = 0;
+  for (const run of runs) {
+    const week = weekly.find((w) => w.weekStart === mondayOf(localDate(run)));
+    const meters = run.distanceMeters ?? 0;
+    distanceMeters += meters;
+    if (week) {
+      week.runCount++;
+      week.distanceMeters += meters;
+    }
+  }
+
+  const longest = runs.reduce<Run | undefined>(
+    (best, run) =>
+      (run.distanceMeters ?? 0) > (best?.distanceMeters ?? 0) ? run : best,
+    undefined,
+  );
+
+  return {
+    runCount: runs.length,
+    distanceMeters,
+    weekly,
+    longRun: longest && runFigures(longest),
+    easyRuns: runs
+      .filter((run) => EASY_LABELS.has(run.trainingEffectLabel ?? ""))
+      .sort((a, b) => a.startTime.localeCompare(b.startTime))
+      .map(runFigures),
+  };
+}
+
+function runFigures(run: Run): RunFigures {
+  const speed = run.averageSpeedMetersPerSecond;
+  return {
+    id: run.id,
+    date: localDate(run),
+    name: run.name,
+    distanceMeters: run.distanceMeters,
+    durationSeconds: run.durationSeconds,
+    paceSecondsPerKm: speed ? paceFromSpeed(speed) : undefined,
+    averageHeartRate: run.averageHeartRate,
+  };
+}
+
+function strengthSummary(sessions: StrengthSession[]): StrengthSummary {
+  const lifts = new Map<string, LiftVolume>();
+  for (const session of sessions) {
+    for (const e of session.exercises ?? []) {
+      const key = `${e.category}/${e.subCategory ?? ""}`;
+      const lift = lifts.get(key) ?? {
+        category: e.category,
+        subCategory: e.subCategory,
+        sessionCount: 0,
+        sets: 0,
+        reps: 0,
+        volumeKg: 0,
+        maxWeightKg: undefined,
+      };
+      lift.sessionCount++;
+      lift.sets += e.sets ?? 0;
+      lift.reps += e.reps ?? 0;
+      lift.volumeKg += e.volumeKg ?? 0;
+      if (e.maxWeightKg !== undefined) {
+        lift.maxWeightKg = Math.max(lift.maxWeightKg ?? 0, e.maxWeightKg);
+      }
+      lifts.set(key, lift);
+    }
+  }
+  const ranked = [...lifts.values()].sort((a, b) => b.volumeKg - a.volumeKg);
+  return {
+    sessionCount: sessions.length,
+    volumeKg: ranked.reduce((total, lift) => total + lift.volumeKg, 0),
+    lifts: ranked,
+  };
+}
