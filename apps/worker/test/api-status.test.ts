@@ -30,18 +30,18 @@ describe("GET /api/status", () => {
     expect(response.status).toBe(401);
   });
 
-  // GARMIN_PERSONAL_API_KEY_EXPIRES_ON is 2027-01-15 in vitest.config.ts.
+  // GARMIN_PERSONAL_API_KEY_EXPIRES_ON is 2027-12-01 in vitest.config.ts.
   it("says when the Garmin key expires and how many days are left", async () => {
-    vi.useFakeTimers({ toFake: ["Date"], now: Date.UTC(2026, 11, 20, 18) });
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.UTC(2027, 10, 5, 18) });
 
     expect((await status()).garminKey).toEqual({
-      expiresOn: "2027-01-15",
+      expiresOn: "2027-12-01",
       daysLeft: 26,
     });
   });
 
   it("counts an expired key's days as negative", async () => {
-    vi.useFakeTimers({ toFake: ["Date"], now: Date.UTC(2027, 0, 17, 9) });
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.UTC(2027, 11, 3, 9) });
 
     expect((await status()).garminKey.daysLeft).toBe(-2);
   });

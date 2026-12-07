@@ -1,4 +1,5 @@
 import type { Units } from "@coach/core";
+import { readProfile } from "../profile";
 
 /** What the Dashboard needs before it shows any data: units default and the Garmin key's expiry. */
 export interface Status {
@@ -12,20 +13,7 @@ export interface Status {
   };
 }
 
-// Contract with #9: the current Athlete Profile lives at this R2 key, as Markdown with YAML
-// frontmatter. Only `units` matters here, so a one-line read instead of a YAML parser.
-const PROFILE_KEY = "profile/athlete-profile.md";
 const DAY_MS = 86_400_000;
-
-export async function profileUnits(env: Env): Promise<Units> {
-  const object = await env.PROFILE_BUCKET.get(PROFILE_KEY);
-  if (!object) return "metric";
-  const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(await object.text());
-  const units = /^units:\s*["']?(metric|imperial)["']?\s*$/m.exec(
-    frontmatter?.[1] ?? "",
-  );
-  return units?.[1] === "imperial" ? "imperial" : "metric";
-}
 
 function garminKey(expiresOn: string | undefined): Status["garminKey"] {
   const expiry = expiresOn?.trim() ?? "";
@@ -41,7 +29,7 @@ function garminKey(expiresOn: string | undefined): Status["garminKey"] {
 
 export async function status(env: Env): Promise<Status> {
   return {
-    units: await profileUnits(env),
+    units: (await readProfile(env)).units,
     garminKey: garminKey(env.GARMIN_PERSONAL_API_KEY_EXPIRES_ON),
   };
 }

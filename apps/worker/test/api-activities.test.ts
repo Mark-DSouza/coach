@@ -12,7 +12,7 @@ import { browse } from "./helpers";
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await env.OAUTH_KV.delete("garmin:token");
+  await env.OAUTH_KV.delete("garmin/token");
 });
 
 describe("GET /api/activities", () => {

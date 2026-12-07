@@ -1,9 +1,9 @@
-// The Worker's GarminClient: the Personal API key from secrets, the bearer token cached in KV.
+// Builds the Garmin client from the Worker's secrets, caching the bearer token in KV.
 import { GarminClient, type GarminToken, type TokenStore } from "@coach/core";
 
-const TOKEN_KEY = "garmin:token";
-/** KV's shortest allowed TTL. */
-const MIN_TTL_SECONDS = 60;
+const TOKEN_KEY = "garmin/token";
+
+type GarminEnv = Pick<Env, "GARMIN_PERSONAL_API_KEY" | "OAUTH_KV">;
 
 export class KvTokenStore implements TokenStore {
   constructor(private readonly kv: KVNamespace) {}
@@ -13,19 +13,19 @@ export class KvTokenStore implements TokenStore {
   }
 
   async set(token: GarminToken): Promise<void> {
-    const ttl = Math.floor((token.expiresAt - Date.now()) / 1000);
-    // A token too short-lived for KV is used for this request only.
-    if (ttl < MIN_TTL_SECONDS) return;
-    await this.kv.put(TOKEN_KEY, JSON.stringify(token), {
-      expirationTtl: ttl,
-    });
+    // Let KV drop it once it has expired (KV needs at least 60 s ahead). A TTL rather than an
+    // absolute time, so it doesn't depend on this clock agreeing with KV's.
+    const expirationTtl = Math.max(
+      Math.floor((token.expiresAt - Date.now()) / 1000),
+      60,
+    );
+    await this.kv.put(TOKEN_KEY, JSON.stringify(token), { expirationTtl });
   }
 }
 
-export function garminClient(env: Env): GarminClient {
+export function garminClient(env: GarminEnv): GarminClient {
   return new GarminClient({
     apiKey: env.GARMIN_PERSONAL_API_KEY,
-    // Not the bare global: it must be called unbound, and late-bound so tests can intercept it.
     fetch: (url, init) => fetch(url, init),
     tokenStore: new KvTokenStore(env.OAUTH_KV),
   });

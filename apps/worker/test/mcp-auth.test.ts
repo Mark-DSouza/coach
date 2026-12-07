@@ -10,6 +10,7 @@ import {
   browse,
   claudeConnector,
 } from "./helpers";
+import { connectMcp, worker } from "./mcp-client";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -71,11 +72,8 @@ describe("/mcp as a Claude custom connector", () => {
     expect(new URL(location).searchParams.get("state")).toBe("claude-state");
 
     const token = await claude.redeem(location);
-    const mcp = await exports.default.fetch(`${ORIGIN}/mcp`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    expect(mcp.status).toBe(200);
+    const mcp = await connectMcp(worker, token);
+    await expect(mcp.ping()).resolves.toBeDefined();
   });
 
   it("rejects any other Google account with 403 and never redirects to Claude", async () => {

@@ -1,16 +1,12 @@
-import type { OAuthResourceContext } from "@cloudflare/workers-oauth-provider";
-import type { GrantProps } from "./auth";
+import { garminClient } from "./garmin";
+import { createCoachMcpHandler } from "./mcp/server";
 
-// Stub MCP endpoint. The OAuth provider only lets requests through with a valid access token
-// for the Athlete; #9 replaces this with the MCP server and its tools.
+// The OAuth provider only lets requests through with a valid access token for the Athlete
+// (ctx.props holds their email), so every request here is the Athlete's.
 export const mcpHandler = {
-  async fetch(
-    _request: Request,
-    _env: Env,
-    ctx: ExecutionContext,
-  ): Promise<Response> {
-    // The provider sets ctx.props (what /callback stored) and ctx.auth (the verified token).
-    const { props } = ctx as OAuthResourceContext<GrantProps>;
-    return Response.json({ coach: "mcp", email: props.email });
+  fetch(request: Request, env: Env): Promise<Response> {
+    return createCoachMcpHandler({ garmin: garminClient(env), env }).fetch(
+      request,
+    );
   },
 } satisfies ExportedHandler<Env>;
