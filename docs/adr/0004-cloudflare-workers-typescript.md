@@ -7,4 +7,4 @@ Everything runs on Cloudflare's free tier: one Worker, KV for OAuth state and th
 - **AWS Lambda + Python + CDK** (plus DynamoDB for OAuth state). Would let us use Garmin's official Python client. Rejected because it needs more setup and adds cold-start risk.
 - **Always-on container** (Lightsail or Fly). No cold starts, but not free.
 
-**Consequences:** we call the Personal API's REST endpoints directly instead of using Garmin's Python client, and read .FIT files with Garmin's JavaScript FIT SDK. R2 has no object versioning, so Athlete Profile history is kept as dated copies. `packages/core` must not depend on Cloudflare, so it stays portable if we move off Workers.
+**Consequences:** we call the Personal API's REST endpoints directly instead of using Garmin's Python client, and read .FIT files with Garmin's JavaScript FIT SDK (amended by ADR-0009: Sets are read with a lean reader). R2 has no object versioning, so Athlete Profile history is kept as dated copies. `packages/core` must not depend on Cloudflare, so it stays portable if we move off Workers.
