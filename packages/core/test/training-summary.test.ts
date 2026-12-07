@@ -84,20 +84,20 @@ describe("trainingSummary running", () => {
 });
 
 describe("trainingSummary strength", () => {
-  test("counts Strength Sessions and ranks lifts by volume", async () => {
+  test("counts Strength Sessions and ranks exercises by volume", async () => {
     // Leg Workout and Pull Workout, both on 11-26.
     const summary = trainingSummary(await fixtureActivities(), NOVEMBER);
 
-    expect(summary.strength.sessionCount).toBe(2);
+    expect(summary.strength.strengthSessionCount).toBe(2);
     // Leg 762 + 1143 + 0 + 0 + 816.75 = 2721.75; Pull 1252.488 + 494.802
     //   + 939.366 + 490.5 + 476.427 + 408.366 = 4061.949; together 6783.699
     expect(summary.strength.volumeKg).toBeCloseTo(6783.699, 3);
-    expect(summary.strength.lifts).toHaveLength(11);
-    expect(summary.strength.lifts.slice(0, 3)).toEqual([
+    expect(summary.strength.exercises).toHaveLength(11);
+    expect(summary.strength.exercises.slice(0, 3)).toEqual([
       {
         category: "ROW",
         subCategory: "SEATED_CABLE_ROW",
-        sessionCount: 1,
+        strengthSessionCount: 1,
         sets: 3,
         reps: 24,
         volumeKg: 1252.488,
@@ -106,7 +106,7 @@ describe("trainingSummary strength", () => {
       {
         category: "CRUNCH",
         subCategory: "WEIGHTED_CRUNCH",
-        sessionCount: 1,
+        strengthSessionCount: 1,
         sets: 3,
         reps: 18,
         volumeKg: 1143,
@@ -115,7 +115,7 @@ describe("trainingSummary strength", () => {
       {
         category: "PULL_UP",
         subCategory: "LAT_PULLDOWN",
-        sessionCount: 1,
+        strengthSessionCount: 1,
         sets: 3,
         reps: 18,
         volumeKg: 939.366,
@@ -129,17 +129,17 @@ describe("trainingSummary strength", () => {
 
     // Both sessions are on Thursday 11-26; volume as above.
     expect(summary.strength.weekly).toEqual([
-      { weekStart: "2026-11-09", sessionCount: 0, volumeKg: 0 },
-      { weekStart: "2026-11-16", sessionCount: 0, volumeKg: 0 },
+      { weekStart: "2026-11-09", strengthSessionCount: 0, volumeKg: 0 },
+      { weekStart: "2026-11-16", strengthSessionCount: 0, volumeKg: 0 },
       {
         weekStart: "2026-11-23",
-        sessionCount: 2,
+        strengthSessionCount: 2,
         volumeKg: expect.closeTo(6783.699, 3),
       },
     ]);
   });
 
-  test("adds up a lift across Strength Sessions", () => {
+  test("adds up an exercise across Strength Sessions", () => {
     const squat = {
       category: "SQUAT",
       subCategory: "BARBELL_BACK_SQUAT",
@@ -167,12 +167,12 @@ describe("trainingSummary strength", () => {
     );
 
     expect(summary.strength).toMatchObject({
-      sessionCount: 3,
+      strengthSessionCount: 3,
       volumeKg: 3900,
-      lifts: [
+      exercises: [
         {
           ...squat,
-          sessionCount: 2,
+          strengthSessionCount: 2,
           sets: 7,
           reps: 35,
           volumeKg: 3900,

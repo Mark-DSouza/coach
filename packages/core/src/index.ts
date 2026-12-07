@@ -20,6 +20,7 @@ export {
   ACUTE_DAYS,
   CHRONIC_DAYS,
   dailyLoad,
+  LOAD_RATIO_BANDS,
   dailyLoadRange,
   loadRatio,
   loadRatioRange,
@@ -30,7 +31,7 @@ export {
 export {
   trainingSummary,
   trainingSummaryRange,
-  type LiftVolume,
+  type ExerciseVolume,
   type RunFigures,
   type RunningSummary,
   type StrengthSummary,
@@ -40,7 +41,7 @@ export {
 } from "./summary/training-summary";
 export {
   distance,
-  formatPace,
+  formatMinutesSeconds,
   pace,
   paceFromSpeed,
   weight,

@@ -138,7 +138,7 @@ describe("GET /api/summary", () => {
       ["2026-11-23", expect.closeTo(13040.55, 2)],
     ]);
     expect(
-      summary.strength.weekly.map((w) => [w.weekStart, w.sessionCount]),
+      summary.strength.weekly.map((w) => [w.weekStart, w.strengthSessionCount]),
     ).toEqual([
       ["2026-11-16", 0],
       ["2026-11-23", 2],

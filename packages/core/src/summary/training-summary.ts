@@ -38,30 +38,30 @@ export interface RunFigures {
 }
 
 export interface StrengthSummary {
-  sessionCount: number;
+  strengthSessionCount: number;
   /** One entry per Monday-to-Sunday week touching the range, oldest first. */
   weekly: WeeklyStrength[];
-  /** Sum of reps × weight over every lift. */
+  /** Sum of reps × weight over every exercise. */
   volumeKg: number;
   /**
    * One entry per exercise (Garmin category + subcategory), highest volume
-   * first, so the main lifts lead. Only Strength Sessions from
+   * first, so the main exercises lead. Only Strength Sessions from
    * `GarminClient.listActivities` carry exercise totals.
    */
-  lifts: LiftVolume[];
+  exercises: ExerciseVolume[];
 }
 
-export interface LiftVolume {
+export interface ExerciseVolume {
   /** Garmin exercise category, e.g. `SQUAT`. */
   category: string;
   /** Garmin exercise, e.g. `BARBELL_BACK_SQUAT`; `undefined` when Garmin gives only the category. */
   subCategory: string | undefined;
-  /** Strength Sessions that included the lift. */
-  sessionCount: number;
+  /** Strength Sessions that included the exercise. */
+  strengthSessionCount: number;
   sets: number;
   reps: number;
   volumeKg: number;
-  /** Heaviest weight lifted, or `undefined` if no session reported one. */
+  /** Heaviest weight lifted, or `undefined` if no Strength Session reported one. */
   maxWeightKg: number | undefined;
 }
 
@@ -77,7 +77,7 @@ export interface WeeklyRunning {
 export interface WeeklyStrength {
   /** The week's Monday, `YYYY-MM-DD`. It can fall before the range's start. */
   weekStart: string;
-  sessionCount: number;
+  strengthSessionCount: number;
   /** Sum of reps × weight over the week's Strength Sessions. */
   volumeKg: number;
 }
@@ -108,14 +108,14 @@ export function trainingSummary(
   const runs = activities.filter(
     (a): a is Run => a.kind === "run" && inRange(localDate(a), range),
   );
-  const sessions = activities.filter(
+  const strengthSessions = activities.filter(
     (a): a is StrengthSession =>
       a.kind === "strength" && inRange(localDate(a), range),
   );
   return {
     range,
     running: runningSummary(runs, range),
-    strength: strengthSummary(sessions, range),
+    strength: strengthSummary(strengthSessions, range),
     loadRatio: loadRatio(activities, range.end),
   };
 }
@@ -185,47 +185,47 @@ function runFigures(run: Run): RunFigures {
 }
 
 function strengthSummary(
-  sessions: StrengthSession[],
+  strengthSessions: StrengthSession[],
   range: DateRange,
 ): StrengthSummary {
   const weekly: WeeklyStrength[] = weekStarts(range).map((weekStart) => ({
     weekStart,
-    sessionCount: 0,
+    strengthSessionCount: 0,
     volumeKg: 0,
   }));
-  const lifts = new Map<string, LiftVolume>();
-  for (const session of sessions) {
+  const totals = new Map<string, ExerciseVolume>();
+  for (const session of strengthSessions) {
     const week = weekly.find(
       (w) => w.weekStart === mondayOf(localDate(session)),
     );
-    if (week) week.sessionCount++;
+    if (week) week.strengthSessionCount++;
     for (const e of session.exercises ?? []) {
       if (week) week.volumeKg += e.volumeKg ?? 0;
       const key = `${e.category}/${e.subCategory ?? ""}`;
-      const lift = lifts.get(key) ?? {
+      const total = totals.get(key) ?? {
         category: e.category,
         subCategory: e.subCategory,
-        sessionCount: 0,
+        strengthSessionCount: 0,
         sets: 0,
         reps: 0,
         volumeKg: 0,
         maxWeightKg: undefined,
       };
-      lift.sessionCount++;
-      lift.sets += e.sets ?? 0;
-      lift.reps += e.reps ?? 0;
-      lift.volumeKg += e.volumeKg ?? 0;
+      total.strengthSessionCount++;
+      total.sets += e.sets ?? 0;
+      total.reps += e.reps ?? 0;
+      total.volumeKg += e.volumeKg ?? 0;
       if (e.maxWeightKg !== undefined) {
-        lift.maxWeightKg = Math.max(lift.maxWeightKg ?? 0, e.maxWeightKg);
+        total.maxWeightKg = Math.max(total.maxWeightKg ?? 0, e.maxWeightKg);
       }
-      lifts.set(key, lift);
+      totals.set(key, total);
     }
   }
-  const ranked = [...lifts.values()].sort((a, b) => b.volumeKg - a.volumeKg);
+  const ranked = [...totals.values()].sort((a, b) => b.volumeKg - a.volumeKg);
   return {
-    sessionCount: sessions.length,
+    strengthSessionCount: strengthSessions.length,
     weekly,
-    volumeKg: ranked.reduce((total, lift) => total + lift.volumeKg, 0),
-    lifts: ranked,
+    volumeKg: ranked.reduce((sum, exercise) => sum + exercise.volumeKg, 0),
+    exercises: ranked,
   };
 }

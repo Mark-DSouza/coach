@@ -50,10 +50,10 @@ export const summary = (
       ...parts.running,
     },
     strength: {
-      sessionCount: 0,
+      strengthSessionCount: 0,
       volumeKg: 0,
       weekly: [],
-      lifts: [],
+      exercises: [],
       ...parts.strength,
     },
     loadRatio: {

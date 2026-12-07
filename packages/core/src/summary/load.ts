@@ -8,6 +8,17 @@ export const ACUTE_DAYS = 7;
 export const CHRONIC_DAYS = 28;
 
 /**
+ * How a Load Ratio reads, per the Coaching Principles (apps/worker/src/coaching-principles.md,
+ * which states the same numbers in prose): from `steadyLow` to `risingFast` is steady building,
+ * above `risingFast` load is rising fast, above `rampingTooFast` it is ramping too fast.
+ */
+export const LOAD_RATIO_BANDS = {
+  steadyLow: 0.8,
+  risingFast: 1.3,
+  rampingTooFast: 1.5,
+} as const;
+
+/**
  * An Activity's Training Load: Garmin's `activityTrainingLoad` (ADR-0008).
  * `undefined` when Garmin has none; we never estimate one. Swap this function
  * to change how load is measured.

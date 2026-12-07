@@ -1,6 +1,9 @@
 import {
+  ACUTE_DAYS,
+  CHRONIC_DAYS,
   dailyLoad,
   dailyLoadRange,
+  LOAD_RATIO_BANDS,
   loadRatio,
   type Activity,
   type DateRange,
@@ -37,16 +40,13 @@ import { useActivities } from "@/lib/queries";
 import { View } from "./view";
 import { TREND_WEEKS } from "./running";
 
-// Load Ratio bands, from the Coaching Principles (apps/worker/src/coaching-principles.md).
-export const STEADY_LOW = 0.8;
-export const RISING_FAST = 1.3;
-export const RAMPING_TOO_FAST = 1.5;
+const { steadyLow, risingFast, rampingTooFast } = LOAD_RATIO_BANDS;
 
 /** How the Coach would read a Load Ratio. */
 export function describeRatio(ratio: number): string {
-  if (ratio > RAMPING_TOO_FAST) return "Ramping too fast: cut back this week";
-  if (ratio > RISING_FAST) return "Rising fast: hold or ease off";
-  if (ratio >= STEADY_LOW) return "Steady building";
+  if (ratio > rampingTooFast) return "Ramping too fast: cut back this week";
+  if (ratio > risingFast) return "Rising fast: hold or ease off";
+  if (ratio >= steadyLow) return "Steady building";
   return "Below your recent load";
 }
 
@@ -57,7 +57,7 @@ const showLoad = (load: number) => String(Math.round(load));
 export function Load() {
   const [weeks, setWeeks] = useRange(WEEK_OPTIONS, TREND_WEEKS);
   const range = lastWeeks(weeks);
-  // 28 more days than shown, so the first day's Load Ratio has its window too.
+  // Reaches back before the first day shown, so its Load Ratio has its window too.
   const activities = useActivities(dailyLoadRange(range));
   return (
     <View title="Load">
@@ -75,12 +75,13 @@ function CurrentRatio({ current }: { current: LoadRatio }) {
     <StatTile
       label="Load Ratio"
       value={current.ratio === undefined ? undefined : showRatio(current.ratio)}
-      missing="No Training Load in the last 28 days"
+      missing={`No Training Load in the last ${current.chronicDays} days`}
     >
       {current.ratio !== undefined && <p>{describeRatio(current.ratio)}</p>}
       <p>
-        {showLoad(current.acuteLoad)} in the last 7 days against{" "}
-        {showLoad(current.chronicLoad)} a week over the last 28
+        {showLoad(current.acuteLoad)} in the last {current.acuteDays} days
+        against {showLoad(current.chronicLoad)} a week over the last{" "}
+        {current.chronicDays}
       </p>
       {without > 0 && (
         <p>
@@ -107,7 +108,7 @@ function LoadCharts({
     loadRatio: d.loadRatio ?? null,
   }));
   const top = Math.max(
-    RAMPING_TOO_FAST + 0.5,
+    rampingTooFast + 0.5,
     ...days.map((d) => d.loadRatio ?? 0),
   );
 
@@ -137,7 +138,7 @@ function LoadCharts({
 
       <ChartCard
         title="Load Ratio over time"
-        description={`Last 7 days against the weekly average of the last 28. ${STEADY_LOW}–${RISING_FAST} is steady building; above ${RISING_FAST} is rising fast; above ${RAMPING_TOO_FAST} is ramping too fast.`}
+        description={`Last ${ACUTE_DAYS} days against the weekly average of the last ${CHRONIC_DAYS}. ${steadyLow}–${risingFast} is steady building; above ${risingFast} is rising fast; above ${rampingTooFast} is ramping too fast.`}
         table={{
           columns: ["Date", "Load Ratio"],
           rows: days.map((d) => [
@@ -149,8 +150,8 @@ function LoadCharts({
         <LineChart data={chartDays}>
           <CartesianGrid {...gridProps} />
           <ReferenceArea
-            y1={RISING_FAST}
-            y2={RAMPING_TOO_FAST}
+            y1={risingFast}
+            y2={rampingTooFast}
             fill="var(--status-warning)"
             fillOpacity={0.12}
             ifOverflow="extendDomain"
@@ -162,7 +163,7 @@ function LoadCharts({
             }}
           />
           <ReferenceArea
-            y1={RAMPING_TOO_FAST}
+            y1={rampingTooFast}
             y2={top}
             fill="var(--status-critical)"
             fillOpacity={0.1}

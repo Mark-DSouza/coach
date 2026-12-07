@@ -221,7 +221,7 @@ describe("list_activities", () => {
     ]);
   });
 
-  it("filters by type and says which Activities have no Training Load", async () => {
+  it("filters by kind and says which Activities have no Training Load", async () => {
     const client = await coach(stubGarmin({ activities }).garmin);
 
     const { body } = await callJson<{
@@ -233,7 +233,7 @@ describe("list_activities", () => {
       missing: string[];
     }>(client, "list_activities", {
       range: { start: "2026-12-01", end: "2026-12-07" },
-      type: "run",
+      kind: "run",
     });
 
     expect(body.activities).toMatchObject([
@@ -349,7 +349,7 @@ describe("get_training_summary", () => {
     const { body } = await callJson<{
       summary: {
         running: { runCount: number; distanceMeters: number };
-        strength: { sessionCount: number };
+        strength: { strengthSessionCount: number };
         loadRatio: {
           acuteLoad: number;
           chronicLoad: number;
@@ -373,7 +373,7 @@ describe("get_training_summary", () => {
       runCount: 2,
       distanceMeters: 28000,
     });
-    expect(body.summary.strength).toMatchObject({ sessionCount: 1 });
+    expect(body.summary.strength).toMatchObject({ strengthSessionCount: 1 });
     // Acute: 100 + 50 = 150. Chronic: (150 + 90) / 4 = 60. Ratio 2.5.
     expect(body.summary.loadRatio).toMatchObject({
       acuteLoad: 150,

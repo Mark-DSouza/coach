@@ -38,7 +38,7 @@ export function weight(kg: number, units: Units): Measure<"kg" | "lb"> {
 }
 
 /** Seconds per unit as `m:ss`, e.g. 482.8 → "8:03". */
-export function formatPace(seconds: number): string {
+export function formatMinutesSeconds(seconds: number): string {
   const total = Math.round(seconds);
   const minutes = Math.floor(total / 60);
   return `${minutes}:${String(total % 60).padStart(2, "0")}`;

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   distance,
-  formatPace,
+  formatMinutesSeconds,
   pace,
   paceFromSpeed,
   weight,
@@ -34,10 +34,10 @@ describe("pace", () => {
   });
 
   test("formats as minutes and seconds, rounded to the second", () => {
-    expect(formatPace(482.8032)).toBe("8:03");
-    expect(formatPace(683.99)).toBe("11:24");
-    expect(formatPace(359.6)).toBe("6:00");
-    expect(formatPace(65)).toBe("1:05");
+    expect(formatMinutesSeconds(482.8032)).toBe("8:03");
+    expect(formatMinutesSeconds(683.99)).toBe("11:24");
+    expect(formatMinutesSeconds(359.6)).toBe("6:00");
+    expect(formatMinutesSeconds(65)).toBe("1:05");
   });
 });
 

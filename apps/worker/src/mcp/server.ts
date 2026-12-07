@@ -1,6 +1,8 @@
 // The Coach as an MCP server (ADR-0006). Tools return computed results from @coach/core, not raw
 // Garmin responses; the Coaching Principles are the server instructions.
 import {
+  ACUTE_DAYS,
+  CHRONIC_DAYS,
   dateRangeProblem,
   GarminError,
   isCalendarDate,
@@ -75,17 +77,17 @@ export function createCoachServer(deps: CoachDeps): McpServer {
       description: `Activities that started on the range's days (local dates), newest first, optionally only one kind. No laps or Sets: use get_activity for those. Distances in meters, durations in seconds, speeds in m/s. ${NULL_MEANS_MISSING}`,
       inputSchema: z.object({
         range,
-        type: z
+        kind: z
           .enum(["run", "strength", "other"])
           .optional()
           .describe("run, strength (Strength Sessions) or other (e.g. soccer)"),
       }),
       annotations: readOnly,
     },
-    ({ range, type }) =>
+    ({ range, kind }) =>
       garminCall(async () => {
         const all = await deps.garmin.listActivities(range);
-        const activities = type ? all.filter((a) => a.kind === type) : all;
+        const activities = kind ? all.filter((a) => a.kind === kind) : all;
         return { activities, missing: missingLoad(activities) };
       }),
   );
@@ -115,7 +117,7 @@ export function createCoachServer(deps: CoachDeps): McpServer {
     "get_training_summary",
     {
       title: "Training Summary",
-      description: `The Training Summary for a date range: running distance per week, long run, Easy Run pace and heart rate, strength volume per lift, and the Load Ratio (7 days against the weekly average of 28) as of the range's end. Metric units. ${NULL_MEANS_MISSING}`,
+      description: `The Training Summary for a date range: running distance per week, long run, Easy Run pace and heart rate, strength volume per exercise, and the Load Ratio (${String(ACUTE_DAYS)} days against the weekly average of ${String(CHRONIC_DAYS)}) as of the range's end. Metric units. ${NULL_MEANS_MISSING}`,
       inputSchema: z.object({ range }),
       annotations: readOnly,
     },
@@ -128,7 +130,7 @@ export function createCoachServer(deps: CoachDeps): McpServer {
         const missing: string[] = [];
         if (summary.loadRatio.ratio === undefined) {
           missing.push(
-            "No Load Ratio: there is no Training Load in the 28 days. Don't estimate one.",
+            `No Load Ratio: there is no Training Load in the ${String(CHRONIC_DAYS)} days. Don't estimate one.`,
           );
         }
         if (summary.loadRatio.activitiesWithoutLoad > 0) {

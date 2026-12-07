@@ -1,6 +1,6 @@
 // Display formatting for the units toggle. Values arrive metric from /api; convert at the edge
 // with core's conversions. A missing value shows as a dash: never a made-up number.
-import { distance, formatPace as mmss, pace, weight } from "@coach/core";
+import { distance, formatMinutesSeconds, pace, weight } from "@coach/core";
 import type { Units } from "@coach/core";
 
 export type { Units };
@@ -24,7 +24,7 @@ export function formatPace(
 ): string {
   if (secondsPerKm === undefined) return MISSING;
   const { value, unit } = pace(secondsPerKm, units);
-  return `${mmss(value)} ${unit}`;
+  return `${formatMinutesSeconds(value)} ${unit}`;
 }
 
 /** Lifting volume (reps × weight), whole kilograms or pounds with thousands separators: "3,900 kg". */

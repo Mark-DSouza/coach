@@ -1,3 +1,4 @@
+import { LOAD_RATIO_BANDS } from "@coach/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import "../src/index";
 import { athleteMcpToken } from "./helpers";
@@ -25,6 +26,11 @@ describe("the Coach at /mcp, as Claude's connector sees it", () => {
     expect(instructions).toContain("# Coaching Principles");
     expect(instructions).toMatch(/80\/20/);
     expect(instructions).toMatch(/Load Ratio/);
+    // The Dashboard draws core's Load Ratio bands; the Coach must read the same ones.
+    const { steadyLow, risingFast, rampingTooFast } = LOAD_RATIO_BANDS;
+    expect(instructions).toContain(`About ${steadyLow} to ${risingFast}`);
+    expect(instructions).toContain(`Above ${risingFast}, load is rising fast`);
+    expect(instructions).toContain(`Above ${rampingTooFast}, recommend`);
   });
 
   it("reads the Athlete Profile from R2", async () => {

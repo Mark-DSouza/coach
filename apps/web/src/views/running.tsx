@@ -1,6 +1,6 @@
 import {
   distance,
-  formatPace as mmss,
+  formatMinutesSeconds,
   pace,
   type RunFigures,
   type TrainingSummary,
@@ -77,7 +77,8 @@ function RunningCharts({ running }: { running: TrainingSummary["running"] }) {
   const noEasyRuns = easy.length === 0 && "No Easy Runs in this range.";
   const paceUnit = pace(0, units).unit;
   const showDistance = (value: number) => `${value.toFixed(1)} ${unit}`;
-  const showPace = (value: number) => `${mmss(value)} ${paceUnit}`;
+  const showPace = (value: number) =>
+    `${formatMinutesSeconds(value)} ${paceUnit}`;
 
   return (
     <>
@@ -168,7 +169,7 @@ function RunningCharts({ running }: { running: TrainingSummary["running"] }) {
             {...valueAxisProps}
             reversed
             domain={["dataMin - 15", "dataMax + 15"]}
-            tickFormatter={(value: number) => mmss(value)}
+            tickFormatter={(value: number) => formatMinutesSeconds(value)}
           />
           <Tooltip content={valueTooltip(showPace)} />
           <Line

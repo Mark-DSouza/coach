@@ -1,5 +1,5 @@
 import {
-  formatPace as mmss,
+  formatMinutesSeconds,
   pace,
   paceFromSpeed,
   type Activity,
@@ -305,7 +305,7 @@ function RunDetail({ run }: { run: Run }) {
                 {...valueAxisProps}
                 reversed
                 domain={["dataMin - 20", "dataMax + 20"]}
-                tickFormatter={(v: number) => mmss(v)}
+                tickFormatter={(v: number) => formatMinutesSeconds(v)}
               />
               <Tooltip
                 cursor={false}
@@ -315,7 +315,7 @@ function RunDetail({ run }: { run: Run }) {
                   return (
                     <div className="rounded-md border bg-popover px-3 py-2 text-sm shadow-sm">
                       <div className="font-semibold text-popover-foreground">
-                        {mmss(value)} {paceUnit}
+                        {formatMinutesSeconds(value)} {paceUnit}
                       </div>
                       <div className="text-muted-foreground">Lap {label}</div>
                     </div>
