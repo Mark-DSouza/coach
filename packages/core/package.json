@@ -7,9 +7,14 @@
   },
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json"
   },
   "devDependencies": {
+    "@garmin/fitsdk": "^21.223.0",
+    "@types/node": "^24.19.4",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "fflate": "^0.8.3"
   }
 }

@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: superseded by ADR-0008
 ---
 
 # Training Load is heart-rate based (TRIMP) for now
