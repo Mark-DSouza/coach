@@ -137,12 +137,14 @@ Two other things showed up:
 - **Lifetime:** confirmed at 24 hours. The JWT's `exp − iat` is exactly 86,400 s, and there's no refresh token. Re-exchange the key, as Garmin's client does when less than an hour remains.
 - **Error shapes:**
 
-  | Request                   | Response                                                                                                                                                                |
-  | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | Tampered signature        | `401` with an empty body                                                                                                                                                |
-  | No `Authorization` header | `400` `{"error":"Authentication missing","status":400}`                                                                                                                 |
-  | Unknown path              | `404` `{"error":"NOT_FOUND","status":404}`                                                                                                                              |
-  | Expired token             | **not yet observed.** Expected to be `401` like a bad signature, because both fail the same JWT check. Confirm with `node probe.ts expired` after 2026-12-08 04:33 UTC. |
+  | Request                   | Response                                                                                           |
+  | ------------------------- | -------------------------------------------------------------------------------------------------- |
+  | Tampered signature        | `401` with an empty body                                                                           |
+  | No `Authorization` header | `400` `{"error":"Authentication missing","status":400}`                                            |
+  | Unknown path              | `404` `{"error":"NOT_FOUND","status":404}`                                                         |
+  | Expired token             | **not observed.** Expected to be `401` like a bad signature, because both fail the same JWT check. |
+
+- **Handling expiry:** the Worker doesn't need the exact expired-token error. It reads `exp` from the token and re-exchanges the key before it runs out. As a fallback, on any `401` it gets a new token and retries once.
 
 ## Recommendations
 
@@ -172,5 +174,5 @@ Proposed replacement for ADR-0007: **Training Load is Garmin's `activityTraining
 
 ## Follow-ups
 
-- Run `probe.ts expired` after 2026-12-08 04:33 UTC to record the expired-token error.
+- Optional: record the expired-token error. Get a token with any probe section, then at least 24 hours later run `probe.ts expired` on its own. It isn't needed, because the Worker handles expiry without it (see Q6).
 - Check the Swagger page in a browser to see whether `/details` is part of the documented Personal API.
