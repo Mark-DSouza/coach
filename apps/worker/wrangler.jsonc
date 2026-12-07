@@ -38,6 +38,9 @@
     // Athlete Profile (ADR-0004). #7 creates a bucket with this name.
     { "binding": "PROFILE_BUCKET", "bucket_name": "coach-athlete-profile" },
   ],
+  // Coaching Principles and the Athlete Profile template are imported as text.
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
   // Secrets (wrangler secret put, see #7): GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
-  // COOKIE_ENCRYPTION_KEY, ALLOWED_GOOGLE_EMAIL, GARMIN_PERSONAL_API_KEY, GARMIN_KEY_EXPIRES_AT.
+  // COOKIE_ENCRYPTION_KEY, ALLOWED_GOOGLE_EMAIL, GARMIN_PERSONAL_API_KEY,
+  // GARMIN_PERSONAL_API_KEY_EXPIRES_ON.
 }
