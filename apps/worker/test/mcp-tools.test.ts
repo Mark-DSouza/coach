@@ -172,6 +172,25 @@ describe("get_wellness", () => {
 
     expect(result.isError).toBe(true);
   });
+
+  it.each([
+    { start: "2026-02-30", end: "2026-03-01" },
+    { start: "2024-01-01", end: "2026-12-01" },
+  ])(
+    "rejects a range /api would reject ($start to $end) without asking Garmin",
+    async (range) => {
+      const stub = stubGarmin({});
+      const client = await coach(stub.garmin);
+
+      const result = await client.callTool({
+        name: "get_wellness",
+        arguments: { range },
+      });
+
+      expect(result.isError).toBe(true);
+      expect(stub.calls).toHaveLength(0);
+    },
+  );
 });
 
 describe("list_activities", () => {

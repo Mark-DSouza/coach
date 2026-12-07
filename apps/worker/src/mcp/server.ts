@@ -1,7 +1,10 @@
 // The Coach as an MCP server (ADR-0006). Tools return computed results from @coach/core, not raw
 // Garmin responses; the Coaching Principles are the server instructions.
 import {
+  dateRangeProblem,
   GarminError,
+  isCalendarDate,
+  MAX_RANGE_DAYS,
   trainingSummary,
   trainingSummaryRange,
   type Activity,
@@ -29,14 +32,19 @@ const NULL_MEANS_MISSING =
 
 const date = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD")
+  .refine(isCalendarDate, "Use a real date as YYYY-MM-DD")
   .describe("A local calendar date, YYYY-MM-DD");
+// The same check as the Dashboard's /api ranges.
 const range = z
   .object({
     start: date.describe("First day, inclusive, YYYY-MM-DD"),
     end: date.describe("Last day, inclusive, YYYY-MM-DD"),
   })
-  .refine((r) => r.start <= r.end, "start must not be after end");
+  .superRefine((r, ctx) => {
+    const problem = dateRangeProblem(r);
+    if (problem) ctx.addIssue({ code: "custom", message: problem });
+  })
+  .describe(`At most ${String(MAX_RANGE_DAYS)} days`);
 
 export function createCoachServer(deps: CoachDeps): McpServer {
   const server = new McpServer(

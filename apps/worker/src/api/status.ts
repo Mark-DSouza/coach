@@ -1,5 +1,6 @@
-import type { Units } from "@coach/core";
+import { isCalendarDate, type Units } from "@coach/core";
 import { readProfile } from "../profile";
+import { todayUtc } from "./range";
 
 /** What the Dashboard needs before it shows any data: units default and the Garmin key's expiry. */
 export interface Status {
@@ -17,13 +18,12 @@ const DAY_MS = 86_400_000;
 
 function garminKey(expiresOn: string | undefined): Status["garminKey"] {
   const expiry = expiresOn?.trim() ?? "";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(expiry) || Number.isNaN(Date.parse(expiry))) {
-    return { expiresOn: null, daysLeft: null };
-  }
-  const today = new Date().toISOString().slice(0, 10);
+  if (!isCalendarDate(expiry)) return { expiresOn: null, daysLeft: null };
   return {
     expiresOn: expiry,
-    daysLeft: Math.round((Date.parse(expiry) - Date.parse(today)) / DAY_MS),
+    daysLeft: Math.round(
+      (Date.parse(expiry) - Date.parse(todayUtc())) / DAY_MS,
+    ),
   };
 }
 

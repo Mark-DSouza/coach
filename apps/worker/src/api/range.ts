@@ -1,37 +1,30 @@
-import { MAX_RANGE_DAYS, type DateRange } from "@coach/core";
-
-const DAY_MS = 86_400_000;
+import {
+  addDays,
+  dateRangeProblem,
+  isCalendarDate,
+  type DateRange,
+} from "@coach/core";
 
 export class BadRequest extends Error {}
 
-function isDate(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const parsed = new Date(`${value}T00:00:00Z`);
-  // Rejects dates like 2026-02-30, which Date rolls over into March.
-  return (
-    !Number.isNaN(parsed.getTime()) &&
-    parsed.toISOString().slice(0, 10) === value
-  );
-}
-
-function addDays(date: string, days: number): string {
-  return new Date(Date.parse(date) + days * DAY_MS).toISOString().slice(0, 10);
+/**
+ * Today as `YYYY-MM-DD` in UTC. The Worker doesn't know the Athlete's time zone (Garmin's lists
+ * carry local times, not the zone, and there is no config for it), so a default range can end a
+ * day early or late around midnight. The Dashboard always sends its own local dates.
+ */
+export function todayUtc(): string {
+  return new Date().toISOString().slice(0, 10);
 }
 
 /**
  * The `start` and `end` query parameters (inclusive `YYYY-MM-DD`, the Athlete's local dates).
- * Missing `end` is today (UTC); missing `start` is `defaultDays` back from `end`.
+ * Missing `end` is today (UTC, see `todayUtc`); missing `start` is `defaultDays` back from `end`.
  */
 export function dateRange(url: URL, defaultDays: number): DateRange {
-  const end =
-    url.searchParams.get("end") ?? new Date().toISOString().slice(0, 10);
-  const start = url.searchParams.get("start") ?? addDays(end, 1 - defaultDays);
-  if (!isDate(start) || !isDate(end)) {
-    throw new BadRequest("start and end must be dates as YYYY-MM-DD");
-  }
-  if (start > end) throw new BadRequest("start must not be after end");
-  if (Date.parse(end) - Date.parse(start) >= MAX_RANGE_DAYS * DAY_MS) {
-    throw new BadRequest(`A range can be at most ${MAX_RANGE_DAYS} days`);
-  }
-  return { start, end };
+  const end = url.searchParams.get("end") ?? todayUtc();
+  const defaultStart = isCalendarDate(end) ? addDays(end, 1 - defaultDays) : "";
+  const range = { start: url.searchParams.get("start") ?? defaultStart, end };
+  const problem = dateRangeProblem(range);
+  if (problem) throw new BadRequest(problem);
+  return range;
 }

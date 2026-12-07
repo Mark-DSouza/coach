@@ -46,6 +46,19 @@ describe("GET /api/status", () => {
     expect((await status()).garminKey.daysLeft).toBe(-2);
   });
 
+  it("gives no expiry for a date that isn't on the calendar", async () => {
+    const configured = env.GARMIN_PERSONAL_API_KEY_EXPIRES_ON;
+    env.GARMIN_PERSONAL_API_KEY_EXPIRES_ON = "2027-02-30";
+    try {
+      expect((await status()).garminKey).toEqual({
+        expiresOn: null,
+        daysLeft: null,
+      });
+    } finally {
+      env.GARMIN_PERSONAL_API_KEY_EXPIRES_ON = configured;
+    }
+  });
+
   it("defaults units to metric when there is no Athlete Profile", async () => {
     expect((await status()).units).toBe("metric");
   });
