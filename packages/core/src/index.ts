@@ -14,6 +14,7 @@ export {
   type TokenStore,
 } from "./garmin/token-store";
 export { readLaps, readSets } from "./garmin/fit";
+export { MAX_RANGE_DAYS } from "./date-range";
 export {
   ACUTE_DAYS,
   CHRONIC_DAYS,

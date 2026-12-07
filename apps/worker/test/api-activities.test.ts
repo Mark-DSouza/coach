@@ -35,6 +35,20 @@ describe("GET /api/activities", () => {
       [1000000006, "run"],
     ]);
   });
+
+  it("serves the Load view's longest range: 52 weeks plus the 28 days before them", async () => {
+    const jar = await signedInBrowser();
+    fakeGarmin();
+
+    // 52 weeks ending 2026-11-29 start on 2025-12-01; that day's Load Ratio reaches back to 2025-11-04.
+    const response = await browse(
+      jar,
+      "/api/activities?start=2025-11-04&end=2026-11-29",
+    );
+
+    expect(response.status).toBe(200);
+    expect(await response.json<Activity[]>()).toHaveLength(11);
+  });
 });
 
 describe("GET /api/activities/:id", () => {

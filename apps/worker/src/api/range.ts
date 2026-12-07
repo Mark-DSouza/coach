@@ -1,8 +1,6 @@
-import type { DateRange } from "@coach/core";
+import { MAX_RANGE_DAYS, type DateRange } from "@coach/core";
 
 const DAY_MS = 86_400_000;
-/** The longest range one request may ask Garmin for. */
-export const MAX_RANGE_DAYS = 366;
 
 export class BadRequest extends Error {}
 
