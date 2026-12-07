@@ -1,0 +1,126 @@
+{
+  "activityId": 1000000003,
+  "activityUUID": {
+    "uuid": "00000000-0000-0000-0000-000000000000"
+  },
+  "activityName": "Leg Workout",
+  "userProfileId": 1,
+  "isMultiSportParent": false,
+  "activityTypeDTO": {
+    "typeId": 13,
+    "typeKey": "strength_training",
+    "parentTypeId": 29
+  },
+  "eventTypeDTO": {
+    "typeId": 9,
+    "typeKey": "uncategorized"
+  },
+  "accessControlRuleDTO": {
+    "typeId": 2,
+    "typeKey": "private"
+  },
+  "timeZoneUnitDTO": {
+    "timeZone": "Asia/Kolkata"
+  },
+  "metadataDTO": {
+    "isOriginal": true,
+    "fileFormat": {
+      "formatId": 7,
+      "formatKey": "fit"
+    },
+    "lastUpdateDate": "2026-11-26T12:39:22.0",
+    "uploadedDate": "2026-11-26T12:39:22.0",
+    "videoUrl": null,
+    "userInfoDto": {
+      "userProfilePk": 1,
+      "displayname": "athlete",
+      "fullname": "athlete",
+      "profileImageUrlLarge": null,
+      "profileImageUrlMedium": null,
+      "profileImageUrlSmall": null,
+      "userPro": false
+    },
+    "childIds": [],
+    "childActivityTypes": [],
+    "sensors": null,
+    "activityImages": [],
+    "manufacturer": "GARMIN",
+    "lapCount": 1,
+    "eBikeMaxAssistModes": null,
+    "eBikeBatteryUsage": null,
+    "eBikeBatteryRemaining": null,
+    "eBikeAssistModeInfoDTOList": null,
+    "hasRunPowerWindData": null,
+    "calendarEventInfo": null,
+    "hasMultiDayActivities": false,
+    "personalRecord": false,
+    "gcj02": false,
+    "runPowerWindDataEnabled": null,
+    "elevationCorrected": false,
+    "autoCalcCalories": false,
+    "favorite": false,
+    "manualActivity": false,
+    "trimmed": false
+  },
+  "summaryDTO": {
+    "startTimeLocal": "2026-11-26T17:37:01.0",
+    "startTimeGMT": "2026-11-26T12:07:01.0",
+    "distance": 0,
+    "duration": 1906.72,
+    "movingDuration": 1050.128,
+    "elapsedDuration": 1922.775,
+    "averageSpeed": 0,
+    "averageMovingSpeed": 0,
+    "calories": 65,
+    "bmrCalories": 46,
+    "averageHR": 70,
+    "maxHR": 111,
+    "minHR": 41,
+    "trainingEffect": 0.10000000149011612,
+    "anaerobicTrainingEffect": 0,
+    "aerobicTrainingEffectMessage": "NO_AEROBIC_BENEFIT_18",
+    "anaerobicTrainingEffectMessage": "NO_ANAEROBIC_BENEFIT_0",
+    "totalExerciseReps": 60,
+    "activeSets": 13,
+    "waterEstimated": 220,
+    "trainingEffectLabel": "UNKNOWN",
+    "activityTrainingLoad": 1.245391845703125,
+    "minActivityLapDuration": 1906.72,
+    "moderateIntensityMinutes": 1,
+    "vigorousIntensityMinutes": 0,
+    "steps": 120,
+    "differenceBodyBattery": -2
+  },
+  "splitSummaries": [
+    {
+      "distance": 0,
+      "duration": 1058.212,
+      "movingDuration": 0,
+      "averageSpeed": 0,
+      "calories": 35,
+      "bmrCalories": 26,
+      "averageHR": 69,
+      "maxHR": 107,
+      "totalExerciseReps": 0,
+      "splitType": "INTERVAL_ACTIVE",
+      "noOfSplits": 13,
+      "maxDistance": 0,
+      "maxDistanceWithPrecision": 0
+    },
+    {
+      "distance": 0,
+      "duration": 848.501,
+      "movingDuration": 0,
+      "averageSpeed": 0,
+      "calories": 30,
+      "bmrCalories": 22,
+      "averageHR": 71,
+      "maxHR": 111,
+      "totalExerciseReps": 0,
+      "splitType": "INTERVAL_REST",
+      "noOfSplits": 9,
+      "maxDistance": 0,
+      "maxDistanceWithPrecision": 0
+    }
+  ]
+}

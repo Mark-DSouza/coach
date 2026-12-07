@@ -1,0 +1,16 @@
+{
+  "name": "@coach/spike-garmin-personal-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "probe": "node --env-file=../../.env.local probe.ts",
+    "fit": "node fit.ts",
+    "sets": "node sets.ts",
+    "stats": "node stats.ts",
+    "fixtures": "node fixtures.ts"
+  },
+  "dependencies": {
+    "@garmin/fitsdk": "^21.223.0",
+    "fflate": "^0.8.3"
+  }
+}
