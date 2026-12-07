@@ -11,3 +11,6 @@ dist/
 # Claude Code: per-machine settings and worktrees
 .claude/settings.local.json
 .claude/worktrees/
+
+# Spike output: raw Garmin responses, .FIT files and the bearer token. Personal data.
+spikes/*/out/

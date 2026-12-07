@@ -1,0 +1,30 @@
+[
+  {
+    "index": 0,
+    "workoutName": "Long Run Easy Pace",
+    "timeCreated": "2026-06-18T14:51:06.0",
+    "sport": "RUNNING",
+    "manufacturer": "GARMIN",
+    "multisportSet": null,
+    "steps": [
+      {
+        "stepIndex": 0,
+        "name": null,
+        "intensity": "ACTIVE",
+        "durationType": "DISTANCE",
+        "durationValue": 13035,
+        "targetType": "OPEN",
+        "targetValue": 0,
+        "targetValueLow": null,
+        "targetValueHigh": null,
+        "notes": null,
+        "equipmentType": null,
+        "exerciseCategory": null,
+        "exerciseName": null,
+        "exerciseWeightValue": null,
+        "weightDisplayUnit": "POUND"
+      }
+    ],
+    "workoutPhrase": "BASE"
+  }
+]

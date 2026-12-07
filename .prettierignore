@@ -1,1 +1,3 @@
 pnpm-lock.yaml
+# Anonymised Garmin responses, kept byte-for-byte as generated.
+packages/core/test/fixtures/garmin/*.json
