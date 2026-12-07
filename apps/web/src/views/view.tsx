@@ -15,12 +15,3 @@ export function View({
     </section>
   );
 }
-
-/** Stands in for a view's charts until they are built. */
-export function Placeholder({ children }: { children: ReactNode }) {
-  return (
-    <p className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
-      {children}
-    </p>
-  );
-}

@@ -1,5 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { loadRatio, loadRatioRange } from "../src/index";
+import {
+  dailyLoad,
+  dailyLoadRange,
+  loadRatio,
+  loadRatioRange,
+} from "../src/index";
 import { fixtureActivities, run } from "./support/activities";
 
 describe("loadRatio", () => {
@@ -60,6 +65,73 @@ describe("loadRatio", () => {
       acuteLoad: 0,
       chronicLoad: 0,
       ratio: undefined,
+    });
+  });
+});
+
+describe("dailyLoad", () => {
+  test("gives each day's Training Load and the Load Ratio as of that day", async () => {
+    const days = dailyLoad(await fixtureActivities(), {
+      start: "2026-11-27",
+      end: "2026-11-29",
+    });
+
+    // 11-29 as in the first loadRatio test (3.737). 11-28 leaves out the
+    // soccer: 7 days 11-22..28 = 250.068; 28 days adds 11-21's 23.284 =
+    // 273.352, so 68.338 a week. 11-27's 7 days (11-21..27) hold all of its
+    // 28 days' load, so its ratio is 4.
+    expect(days).toEqual([
+      {
+        date: "2026-11-27",
+        trainingLoad: expect.closeTo(147.037, 3),
+        loadRatio: 4,
+      },
+      {
+        date: "2026-11-28",
+        trainingLoad: 0,
+        loadRatio: expect.closeTo(3.659, 3),
+      },
+      {
+        date: "2026-11-29",
+        trainingLoad: expect.closeTo(80.842, 3),
+        loadRatio: expect.closeTo(3.737, 3),
+      },
+    ]);
+  });
+
+  test("adds up a day's Activities and counts one without Training Load as 0", () => {
+    const days = dailyLoad(
+      [
+        run({ id: 1, startTimeLocal: "2026-11-26T07:00:00", trainingLoad: 40 }),
+        run({ id: 2, startTimeLocal: "2026-11-26T18:00:00", trainingLoad: 2 }),
+        run({ id: 3, startTimeLocal: "2026-11-26T19:00:00" }),
+      ],
+      { start: "2026-11-26", end: "2026-11-26" },
+    );
+
+    // 42 in 7 days against 42 ÷ 4 = 10.5 a week.
+    expect(days).toEqual([
+      { date: "2026-11-26", trainingLoad: 42, loadRatio: 4 },
+    ]);
+  });
+
+  test("has no Load Ratio on a day without Training Load in its 28 days", async () => {
+    const days = dailyLoad(await fixtureActivities(), {
+      start: "2026-10-01",
+      end: "2026-10-01",
+    });
+
+    expect(days).toEqual([
+      { date: "2026-10-01", trainingLoad: 0, loadRatio: undefined },
+    ]);
+  });
+});
+
+describe("dailyLoadRange", () => {
+  test("reaches back to the 28 days ending on the range's first day", () => {
+    expect(dailyLoadRange({ start: "2026-11-25", end: "2026-11-29" })).toEqual({
+      start: "2026-10-29",
+      end: "2026-11-29",
     });
   });
 });

@@ -10,7 +10,7 @@ import { fixtureActivities, strength } from "./support/activities";
 const NOVEMBER = { start: "2026-11-11", end: "2026-11-29" };
 
 describe("trainingSummary running", () => {
-  test("totals running distance and splits it into Monday-to-Sunday weeks", async () => {
+  test("totals running distance and splits it into Monday-to-Sunday weeks, each with its long run", async () => {
     const summary = trainingSummary(await fixtureActivities(), NOVEMBER);
 
     // 5379.070 + 13040.550 + 9543.410 + 9833.090 = 37796.120
@@ -18,17 +18,24 @@ describe("trainingSummary running", () => {
     expect(summary.running.distanceMeters).toBeCloseTo(37796.12, 2);
     // The range starts on Wednesday 11-11; its week is still labelled by its Monday.
     expect(summary.running.weekly).toEqual([
-      { weekStart: "2026-11-09", runCount: 0, distanceMeters: 0 },
+      {
+        weekStart: "2026-11-09",
+        runCount: 0,
+        distanceMeters: 0,
+        longRunMeters: undefined,
+      },
       {
         weekStart: "2026-11-16",
         runCount: 1,
         distanceMeters: 5379.06982421875,
+        longRunMeters: 5379.06982421875,
       },
-      // 13040.550 + 9543.410 + 9833.090 = 32417.050
+      // 13040.550 + 9543.410 + 9833.090 = 32417.050; the long run is 13040.550
       {
         weekStart: "2026-11-23",
         runCount: 3,
         distanceMeters: 32417.0498046875,
+        longRunMeters: 13040.5498046875,
       },
     ]);
   });
@@ -117,6 +124,21 @@ describe("trainingSummary strength", () => {
     ]);
   });
 
+  test("counts Strength Sessions and volume per Monday-to-Sunday week", async () => {
+    const summary = trainingSummary(await fixtureActivities(), NOVEMBER);
+
+    // Both sessions are on Thursday 11-26; volume as above.
+    expect(summary.strength.weekly).toEqual([
+      { weekStart: "2026-11-09", sessionCount: 0, volumeKg: 0 },
+      { weekStart: "2026-11-16", sessionCount: 0, volumeKg: 0 },
+      {
+        weekStart: "2026-11-23",
+        sessionCount: 2,
+        volumeKg: expect.closeTo(6783.699, 3),
+      },
+    ]);
+  });
+
   test("adds up a lift across Strength Sessions", () => {
     const squat = {
       category: "SQUAT",
@@ -144,7 +166,7 @@ describe("trainingSummary strength", () => {
       NOVEMBER,
     );
 
-    expect(summary.strength).toEqual({
+    expect(summary.strength).toMatchObject({
       sessionCount: 3,
       volumeKg: 3900,
       lifts: [

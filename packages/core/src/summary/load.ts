@@ -1,6 +1,6 @@
 // Training Load and Load Ratio (GLOSSARY.md).
 
-import { addDays, localDate } from "../garmin/dates";
+import { addDays, datesIn, localDate } from "../garmin/dates";
 import type { Activity, DateRange } from "../types";
 
 /** Load Ratio windows: the last 7 days against the last 28 (both end on `asOf`). */
@@ -69,4 +69,36 @@ export function loadRatio(activities: Activity[], asOf: string): LoadRatio {
     ratio: chronicLoad > 0 ? acuteLoad / chronicLoad : undefined,
     activitiesWithoutLoad,
   };
+}
+
+/** One day of Training Load, for charting load over time. */
+export interface DailyLoad {
+  /** `YYYY-MM-DD`, the Athlete's local date. */
+  date: string;
+  /** Total Training Load of the day's Activities; one without Training Load counts as 0. */
+  trainingLoad: number;
+  /** The Load Ratio as of this day; `undefined` with no Training Load in its 28 days. */
+  loadRatio: number | undefined;
+}
+
+/** The dates whose Activities `dailyLoad(…, range)` needs: from the 28 days ending on the range's first day to its last. */
+export function dailyLoadRange(range: DateRange): DateRange {
+  return { start: loadRatioRange(range.start).start, end: range.end };
+}
+
+/**
+ * Each day of `range`, oldest first. Pass every Activity from
+ * `dailyLoadRange(range)` so every day's Load Ratio has its 28 days.
+ */
+export function dailyLoad(
+  activities: Activity[],
+  range: DateRange,
+): DailyLoad[] {
+  return datesIn(range).map((date) => ({
+    date,
+    trainingLoad: activities
+      .filter((activity) => localDate(activity) === date)
+      .reduce((total, activity) => total + (trainingLoad(activity) ?? 0), 0),
+    loadRatio: loadRatio(activities, date).ratio,
+  }));
 }

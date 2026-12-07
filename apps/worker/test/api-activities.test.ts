@@ -106,4 +106,28 @@ describe("GET /api/summary", () => {
       chronicLoad: expect.closeTo(88.549, 3),
     });
   });
+
+  it("gives each week's long run and Strength Sessions, for the Dashboard's trends", async () => {
+    const jar = await signedInBrowser();
+    fakeGarmin();
+
+    const response = await browse(
+      jar,
+      "/api/summary?start=2026-11-16&end=2026-11-29",
+    );
+
+    const summary = await response.json<TrainingSummary>();
+    expect(
+      summary.running.weekly.map((w) => [w.weekStart, w.longRunMeters]),
+    ).toEqual([
+      ["2026-11-16", expect.closeTo(5379.07, 2)],
+      ["2026-11-23", expect.closeTo(13040.55, 2)],
+    ]);
+    expect(
+      summary.strength.weekly.map((w) => [w.weekStart, w.sessionCount]),
+    ).toEqual([
+      ["2026-11-16", 0],
+      ["2026-11-23", 2],
+    ]);
+  });
 });

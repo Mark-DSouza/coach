@@ -17,9 +17,12 @@ export { readLaps, readSets } from "./garmin/fit";
 export {
   ACUTE_DAYS,
   CHRONIC_DAYS,
+  dailyLoad,
+  dailyLoadRange,
   loadRatio,
   loadRatioRange,
   trainingLoad,
+  type DailyLoad,
   type LoadRatio,
 } from "./summary/load";
 export {
@@ -31,6 +34,7 @@ export {
   type StrengthSummary,
   type TrainingSummary,
   type WeeklyRunning,
+  type WeeklyStrength,
 } from "./summary/training-summary";
 export {
   distance,

@@ -27,6 +27,13 @@ export function formatPace(
   return `${mmss(value)} ${unit}`;
 }
 
+/** Lifting volume (reps × weight), whole kilograms or pounds with thousands separators: "3,900 kg". */
+export function formatVolume(kg: number | undefined, units: Units): string {
+  if (kg === undefined) return MISSING;
+  const { value, unit } = weight(kg, units);
+  return `${Math.round(value).toLocaleString("en-GB")} ${unit}`;
+}
+
 /** Whole kilograms or pounds: "100 kg". */
 export function formatWeight(kg: number | undefined, units: Units): string {
   if (kg === undefined) return MISSING;

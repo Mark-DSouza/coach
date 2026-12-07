@@ -39,6 +39,8 @@ export interface RunFigures {
 
 export interface StrengthSummary {
   sessionCount: number;
+  /** One entry per Monday-to-Sunday week touching the range, oldest first. */
+  weekly: WeeklyStrength[];
   /** Sum of reps × weight over every lift. */
   volumeKg: number;
   /**
@@ -68,6 +70,16 @@ export interface WeeklyRunning {
   weekStart: string;
   runCount: number;
   distanceMeters: number;
+  /** The week's longest Run, for the long-run trend; `undefined` in a week without Runs. */
+  longRunMeters: number | undefined;
+}
+
+export interface WeeklyStrength {
+  /** The week's Monday, `YYYY-MM-DD`. It can fall before the range's start. */
+  weekStart: string;
+  sessionCount: number;
+  /** Sum of reps × weight over the week's Strength Sessions. */
+  volumeKg: number;
 }
 
 /** A Run is easy when Garmin's training effect says so. */
@@ -103,20 +115,31 @@ export function trainingSummary(
   return {
     range,
     running: runningSummary(runs, range),
-    strength: strengthSummary(sessions),
+    strength: strengthSummary(sessions, range),
     loadRatio: loadRatio(activities, range.end),
   };
 }
 
-function runningSummary(runs: Run[], range: DateRange): RunningSummary {
-  const weekly: WeeklyRunning[] = [];
+/** The Mondays of every week touching the range, oldest first. */
+function weekStarts(range: DateRange): string[] {
+  const mondays: string[] = [];
   for (
-    let weekStart = mondayOf(range.start);
-    weekStart <= range.end;
-    weekStart = addDays(weekStart, 7)
+    let monday = mondayOf(range.start);
+    monday <= range.end;
+    monday = addDays(monday, 7)
   ) {
-    weekly.push({ weekStart, runCount: 0, distanceMeters: 0 });
+    mondays.push(monday);
   }
+  return mondays;
+}
+
+function runningSummary(runs: Run[], range: DateRange): RunningSummary {
+  const weekly: WeeklyRunning[] = weekStarts(range).map((weekStart) => ({
+    weekStart,
+    runCount: 0,
+    distanceMeters: 0,
+    longRunMeters: undefined,
+  }));
 
   let distanceMeters = 0;
   for (const run of runs) {
@@ -126,6 +149,7 @@ function runningSummary(runs: Run[], range: DateRange): RunningSummary {
     if (week) {
       week.runCount++;
       week.distanceMeters += meters;
+      week.longRunMeters = Math.max(week.longRunMeters ?? 0, meters);
     }
   }
 
@@ -160,10 +184,23 @@ function runFigures(run: Run): RunFigures {
   };
 }
 
-function strengthSummary(sessions: StrengthSession[]): StrengthSummary {
+function strengthSummary(
+  sessions: StrengthSession[],
+  range: DateRange,
+): StrengthSummary {
+  const weekly: WeeklyStrength[] = weekStarts(range).map((weekStart) => ({
+    weekStart,
+    sessionCount: 0,
+    volumeKg: 0,
+  }));
   const lifts = new Map<string, LiftVolume>();
   for (const session of sessions) {
+    const week = weekly.find(
+      (w) => w.weekStart === mondayOf(localDate(session)),
+    );
+    if (week) week.sessionCount++;
     for (const e of session.exercises ?? []) {
+      if (week) week.volumeKg += e.volumeKg ?? 0;
       const key = `${e.category}/${e.subCategory ?? ""}`;
       const lift = lifts.get(key) ?? {
         category: e.category,
@@ -187,6 +224,7 @@ function strengthSummary(sessions: StrengthSession[]): StrengthSummary {
   const ranked = [...lifts.values()].sort((a, b) => b.volumeKg - a.volumeKg);
   return {
     sessionCount: sessions.length,
+    weekly,
     volumeKg: ranked.reduce((total, lift) => total + lift.volumeKg, 0),
     lifts: ranked,
   };
