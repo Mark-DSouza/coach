@@ -1,0 +1,20 @@
+// Bindings from wrangler.jsonc plus the Worker secrets listed in issue #7.
+declare namespace Cloudflare {
+  interface Env {
+    PUBLIC_ORIGIN: string;
+    ASSETS: Fetcher;
+    OAUTH_KV: KVNamespace;
+    PROFILE_BUCKET: R2Bucket;
+    GOOGLE_CLIENT_ID: string;
+    GOOGLE_CLIENT_SECRET: string;
+    COOKIE_ENCRYPTION_KEY: string;
+    ALLOWED_GOOGLE_EMAIL: string;
+    /** Injected by OAuthProvider for the default handler (not a binding). */
+    OAUTH_PROVIDER: import("@cloudflare/workers-oauth-provider").OAuthHelpers;
+  }
+  interface GlobalProps {
+    mainModule: typeof import("./index");
+  }
+}
+
+type Env = Cloudflare.Env;

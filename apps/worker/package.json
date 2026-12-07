@@ -3,9 +3,19 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build:web": "pnpm --filter @coach/web build",
+    "dev": "pnpm build:web && wrangler dev",
+    "deploy": "pnpm build:web && wrangler deploy",
+    "test": "pnpm build:web && vitest run",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261203.1"
+    "@cloudflare/vitest-plugin": "~1.10.3",
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "vitest": "^5.1.2",
+    "wrangler": "~4.171.0"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "^1.4.0"
   }
 }

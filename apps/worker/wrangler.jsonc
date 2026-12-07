@@ -1,0 +1,43 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "coach",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Client ID Metadata Documents are fetched from client-chosen URLs: only allow public addresses.
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "workers_dev": false,
+  "routes": [{ "pattern": "coach.markdsouza.dev", "custom_domain": true }],
+  "observability": { "enabled": true },
+  "vars": {
+    // Canonical origin. The MCP resource is `${PUBLIC_ORIGIN}/mcp`, which must equal the connector URL
+    // exactly. Override in .dev.vars (e.g. http://localhost:8787) for `wrangler dev`.
+    "PUBLIC_ORIGIN": "https://coach.markdsouza.dev",
+  },
+  // The Dashboard (apps/web build). Sign-in, /api and /mcp always reach the Worker first.
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/api/*",
+      "/mcp",
+      "/mcp/*",
+      "/login",
+      "/authorize",
+      "/callback",
+      "/token",
+      "/register",
+      "/.well-known/*",
+    ],
+  },
+  "kv_namespaces": [
+    // OAuth state (grants, tokens, clients) and, later, the Garmin token. Placeholder until #7.
+    { "binding": "OAUTH_KV", "id": "00000000000000000000000000000000" },
+  ],
+  "r2_buckets": [
+    // Athlete Profile (ADR-0004). #7 creates a bucket with this name.
+    { "binding": "PROFILE_BUCKET", "bucket_name": "coach-athlete-profile" },
+  ],
+  // Secrets (wrangler secret put, see #7): GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
+  // COOKIE_ENCRYPTION_KEY, ALLOWED_GOOGLE_EMAIL, GARMIN_PERSONAL_API_KEY, GARMIN_KEY_EXPIRES_AT.
+}
