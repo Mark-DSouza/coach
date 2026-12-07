@@ -2,7 +2,6 @@
 // Every response is `no-store`: it is the Athlete's live Garmin data.
 import { trainingSummary, trainingSummaryRange } from "@coach/core";
 import { garminClient } from "../garmin";
-import type { Session } from "../session";
 import { apiErrorResponse, errorResponse } from "./errors";
 import { dateRange } from "./range";
 import { status } from "./status";
@@ -14,11 +13,7 @@ function json(body: unknown): Response {
   return Response.json(body, { headers: { "Cache-Control": "no-store" } });
 }
 
-async function route(
-  request: Request,
-  env: Env,
-  session: Session,
-): Promise<Response> {
+async function route(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const { pathname } = url;
   if (request.method !== "GET") {
@@ -26,8 +21,6 @@ async function route(
   }
 
   switch (pathname) {
-    case "/api/me":
-      return json({ email: session.email });
     case "/api/status":
       return json(await status(env));
     case "/api/wellness":
@@ -61,13 +54,9 @@ async function route(
   return errorResponse({ error: "not_found" }, 404);
 }
 
-export async function handleApi(
-  request: Request,
-  env: Env,
-  session: Session,
-): Promise<Response> {
+export async function handleApi(request: Request, env: Env): Promise<Response> {
   try {
-    return await route(request, env, session);
+    return await route(request, env);
   } catch (error) {
     return apiErrorResponse(error);
   }

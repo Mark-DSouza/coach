@@ -65,17 +65,22 @@ function dashboardLoginVerifier(
     : undefined;
 }
 
-async function finishDashboardLogin(
-  env: Env,
-  code: string,
-  verifier: string,
-): Promise<Response> {
+/** Headers that end the Dashboard login this browser started, however it went. */
+function endDashboardLogin(): Headers {
   const headers = new Headers({ "Cache-Control": "no-store" });
   headers.append(
     "Set-Cookie",
     `${LOGIN_COOKIE}=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0`,
   );
+  return headers;
+}
 
+async function finishDashboardLogin(
+  env: Env,
+  code: string,
+  verifier: string,
+): Promise<Response> {
+  const headers = endDashboardLogin();
   const email = await googleEmail(env, code, verifier);
   if (!email || !isAllowed(email, env)) return forbidden(headers);
 
@@ -200,7 +205,8 @@ async function callback(request: Request, env: Env): Promise<Response> {
   if (!verifier) return finishConnectorLogin(request, env);
 
   const code = params.get("code");
-  if (!code) return forbidden();
+  // Google sends no code when the Athlete cancels or Google fails.
+  if (!code) return forbidden(endDashboardLogin());
   return finishDashboardLogin(env, code, verifier);
 }
 

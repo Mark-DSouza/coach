@@ -26,13 +26,13 @@ async function signInToDashboard(
 
 describe("/api session for the Dashboard", () => {
   it("rejects a request without a session with 401", async () => {
-    const response = await exports.default.fetch(`${ORIGIN}/api/me`);
+    const response = await exports.default.fetch(`${ORIGIN}/api/status`);
 
     expect(response.status).toBe(401);
   });
 
   it("rejects a forged session cookie with 401", async () => {
-    const response = await exports.default.fetch(`${ORIGIN}/api/me`, {
+    const response = await exports.default.fetch(`${ORIGIN}/api/status`, {
       headers: {
         Cookie:
           "__Host-coach-session=eyJlbWFpbCI6ImF0aGxldGVAZXhhbXBsZS5jb20ifQ.forged",
@@ -53,9 +53,8 @@ describe("/api session for the Dashboard", () => {
     expect(setCookie).toMatch(/__Host-coach-session=[^;]+;.*Secure/);
     expect(setCookie).toMatch(/__Host-coach-session=[^;]+;.*HttpOnly/);
 
-    const me = await browse(jar, "/api/me");
-    expect(me.status).toBe(200);
-    expect(await me.json()).toEqual({ email: ATHLETE_EMAIL });
+    const status = await browse(jar, "/api/status");
+    expect(status.status).toBe(200);
   });
 
   it("rejects any other Google account with 403 and no session", async () => {
@@ -65,7 +64,25 @@ describe("/api session for the Dashboard", () => {
 
     expect(callback.status).toBe(403);
     expect(jar.has("__Host-coach-session")).toBe(false);
-    expect((await browse(jar, "/api/me")).status).toBe(401);
+    expect((await browse(jar, "/api/status")).status).toBe(401);
+  });
+
+  it("forgets the login when Google comes back without a code", async () => {
+    const jar = new CookieJar();
+    const login = await browse(jar, "/login");
+    const state = new URL(login.headers.get("Location") ?? "").searchParams.get(
+      "state",
+    );
+    expect(jar.has("__Host-coach-login")).toBe(true);
+
+    const callback = await browse(
+      jar,
+      `/callback?state=${state ?? ""}&error=access_denied`,
+    );
+
+    expect(callback.status).toBe(403);
+    expect(jar.has("__Host-coach-login")).toBe(false);
+    expect(jar.has("__Host-coach-session")).toBe(false);
   });
 
   it("refuses a callback whose state was not issued to this browser", async () => {

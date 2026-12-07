@@ -11,10 +11,9 @@ export const app = {
     if (auth) return auth;
 
     if (pathname.startsWith("/api/")) {
-      const session = await readSession(request, env);
-      if (!session)
+      if (!(await readSession(request, env)))
         return Response.json({ error: "unauthorized" }, { status: 401 });
-      return handleApi(request, env, session);
+      return handleApi(request, env);
     }
 
     return env.ASSETS.fetch(request);
